@@ -1,0 +1,420 @@
+%%  Section 0: General Information
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Name   : Endre Kovács & Mahmoud Saleh                            %%%
+% Date   : 27.01.2026                                              %%%
+% E-mail : kendre01@gmail.com & mhmodsalh84@gmail.com              %%%
+%-----------------------------------------------------------------
+% Affiliation:                                                     %%%
+%   Endre Kovács — University of Miskolc,                          %%%
+%                  Institute of Physics and Electrical Engineering %%%
+%                                                                  %%%
+%   Mahmoud Saleh — Technical University of Munich (TUM),          %%%
+%                     TUM School of Life Sciences,                 %%%
+%                     BioPAT and Digitalization Group              %%%
+%******************************************************************
+%%%              Nagumo-Type Diffusion Equation                    %%%
+%%%                 in two Dimensions                              %%%
+%******************************************************************
+% DESCRIPTION:
+% This script implements the 2D Nagumo-type diffusion equation,
+% as studied in our published work [Reference: xxxxxxxx, 2026].
+%
+% Objectives:
+%   1. Reproduce the analytical solution based on Eq. (xxxx) from
+%      the above reference.
+%
+%   2. Solve the equation numerically using different schemes for comparison.
+%
+% Note:
+% Variable names and notation may differ slightly from the reference,
+% but all are clearly defined and documented within this code.
+%
+% 💡 For further insight into the numerical method and derivations,
+%     please refer to the cited literature in Section 999 (References)
+%     at the end of the script.
+
+%******************************************************************
+
+clear;
+clc;
+close all;
+
+% Close any existing warning dialogs from previous runs
+delete(findall(0, 'Type', 'figure'));
+
+%%%% End of Section 0
+%% Section 1: Domain Definition and Parameter Initialization
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%******************************************************************
+% 🧊 Spatial Domain and Time Interval
+%******************************************************************
+
+%========================================================
+% Domain Geometry and Grid Resolution
+%========================================================
+
+Lx = 1;                  % Length of the domain in x-direction
+Lz = 1;                  % Length of the domain in z-direction
+Nx = 201;                % Number of grid points along x
+Nz = 201;                % Number of grid points along z
+N  = Nx * Nz;            % Total number of grid points (nodes)
+dx = Lx / (Nx - 1);      % Spatial step size in x-direction
+dz = Lz / (Nz - 1);      % Spatial step size in z-direction
+
+x0 = 0.5;                % Initial location of the wave front or peak
+
+%========================================================
+% Time Interval Definition
+%========================================================
+
+t0   = 0;                % Initial simulation time
+tfin = 0.1;              % Final simulation time
+Mh   = 18;               % Number of time-step refinements (for loop control)
+
+
+%========================================================
+% Coefficients in Nagumo Equation
+%========================================================
+
+Beta  = 0.17;
+Gamma = 2.5;
+Delta = 2;
+
+%******************************************************************
+% 🧱 Material Property Selection
+%******************************************************************
+
+%========================================================
+% Material Option
+%========================================================
+%
+% You can choose between different material types by changing the
+% value of "MaterialOption" below. Each option uses different
+% values for diffusivity and other properties, defined in the
+% MeshGeneration function.
+%
+% 👉 MaterialOption = 1 is the default and matches the settings
+%     used to compute the reference (analytical) solution in Eq. (xxx).
+%
+% ⚠️ Changing this value will modify the material properties,
+%     and the reference solution may no longer be valid.
+
+MaterialOption = 1;
+% MaterialOption = 2;
+
+%%%% End of Section 1
+%% Section 2: Create the Mesh, Set the Initial Conditions, & Identify the Border
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%******************************************************************
+% Call MeshGeneration Function
+%******************************************************************
+
+%========================================================
+% Mesh and Material Initialization
+%========================================================
+%
+% This function creates the 2D spatial grid (mesh) and assigns the
+% material properties for each node.
+%
+% Outputs:
+%   Node : structure variable that contains the grid node coordinates and
+%            their associated physical properties
+%            (e.g. capacity, diffusivity, etc.)
+%
+%   Test : structure variable used later to verify the material property
+%            calculations (see Section 4).
+%
+%   M1   : system matrix resulting from discretizing Nagumo Equation
+
+[Node, Test, M1] = MeshGeneration(dx, dz, Nx, Nz, MaterialOption);
+disp('✅ Mesh generated successfully.')
+
+%******************************************************************
+% CALL InitializeConditions Function
+%******************************************************************
+
+%========================================================
+% Set Initial Condition
+%========================================================
+%
+% InitializeConditions sets the starting state of the system (U at t0).
+%
+% Output:
+%   U0 : vector of initial values at each node (e.g. temperature or concentration)
+
+U0 = InitializeConditions(t0, Node, x0, Nx, Nz, Beta, Gamma, Delta);
+disp('✅ Initial conditions set.')
+
+%******************************************************************
+% CALL BorderIdentifier Function
+%******************************************************************
+
+%========================================================
+% Identify Boundary Nodes
+%========================================================
+%
+% BorderIdentifier detects which nodes lie on the boundary of the domain.
+%
+% Output:
+%  Border : structure variable contains a list of boundary node indices
+
+[Border] = BorderIdentifier(Nx, Nz);
+disp('✅ Border nodes identified.')
+
+%%%% End of Section 2
+%% Section 3: Benchmark Solution
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%******************************************************************
+% CALL ReferenceSolution Function
+%******************************************************************
+
+%========================================================
+% Analytical (Benchmark) Solution
+%========================================================
+%
+% This function computes the analytical (benchmark) solution of the
+% Nagumo equation at the final time (tfin).
+%
+% Output:
+%   BenchMarkSolution : vector containing the exact solution at all nodes
+
+BenchMarkSolution = ReferenceSolution(tfin, Node, x0, Nx, Nz, Beta, Gamma, Delta);
+disp('✅ Reference solution computed.')
+
+%******************************************************************
+% CALL StiffnessCalculator Function
+%******************************************************************
+
+%========================================================
+% Stiffness Analysis
+%========================================================
+%
+% This function analyzes the system matrix (M1) to determine:
+%
+%  StiffRatio : The stiffness ratio of the ODE system
+%   dtMAX     : Maximum stable time step for the explicit Euler method
+
+[StiffRatio, dtMAX] = StiffnessCalculator(M1, N);
+disp('✅ Stiffness ratio & maximum time-step successfully calculated.')
+
+%%%% End of Section 3
+%% Section 4: Test the Calculations
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%******************************************************************
+% Compare Node and Test Structures
+%******************************************************************
+
+%========================================================
+% Capacity Consistency Check
+%========================================================
+%
+% This test checks whether the material capacity values (Node.C)
+% match the expected values from the Test structure.
+% If there's a mismatch, a warning dialog is shown.
+
+check_1 = Test.C - Node.C;
+
+if any(check_1 ~= 0)
+    warndlg(['Capacity or material property calculations may be invalid. ' ...
+        'Please check MeshGeneration.'], 'Important');
+end
+
+%******************************************************************
+% ⚖ Check Physical Consistency of M1
+%******************************************************************
+
+%========================================================
+% Conservation (Row-Sum) Check
+%========================================================
+%
+% This check verifies that M1 is constructed correctly.
+% Each row of M1 should sum to zero (within numerical accuracy).
+
+rowSums   = sum(M1, 2);    % Sum Over the Rows of M1
+tolerance = 1e-16;
+
+nonZeroRows = find(abs(rowSums) > tolerance);
+
+if isempty(nonZeroRows)
+    fprintf('✅ M1 is physically consistent: all rows sum to zero.\n');
+else
+    fprintf('❌ M1 is NOT physically consistent!\n');
+    fprintf('⚠️  %d rows do NOT sum to zero.\n', numel(nonZeroRows));
+
+    % ----------------------------------------------------
+    % Write inconsistent rows to file
+    % ----------------------------------------------------
+
+    rowIDs  = nonZeroRows(:);
+    rowVals = rowSums(nonZeroRows);
+    filename = 'InconsistentRows.dat';
+
+    fid = fopen(filename, 'w');
+    fprintf(fid, '%-8s, %-28s\n', 'RowID', 'RowSum');
+    fprintf(fid, '%-8s, %-28s\n', '--------', '----------------------------');
+
+    for i = 1:numel(rowIDs)
+        fprintf(fid, '%-8d %-+28.16e\n', rowIDs(i), rowVals(i));
+    end
+
+    fclose(fid);
+
+    fprintf('📄 File "%s" created with wide, aligned columns.\n', filename);
+
+    hWarn = warndlg( ...
+        ['Some rows in matrix M1 violate conservation laws.', newline, ...
+        'See file "' filename '" for details.'], ...
+        '⚠️ Matrix Consistency Warning');
+
+    set(hWarn, 'Tag', 'M1ConsistencyWarning');
+end
+
+%%%% End of Section 4
+%% Section 5: Save Data for Post-Processing
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%******************************************************************
+% 💾 Save all relevant variables to a .mat file for use in numerical solvers
+%******************************************************************
+
+save('DataForNumericalMethods.mat',  ...
+    'Border', 'Node', 'x0', 'Nx', 'Nz', 'N', ...
+    'Beta', 'Gamma', 'Delta', 'tfin', 't0', 'Mh', ...
+    'U0', 'M1', 'StiffRatio', 'dtMAX', 'BenchMarkSolution')
+
+%******************************************************************
+% 💽 Save M1 separately using v7.3 format (useful for large matrices)
+%******************************************************************
+
+save('myFile.mat', 'M1', '-v7.3')
+
+%%%% End of Section 5
+%% Section 6: Initial Post-Processing and Visualization
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%******************************************************************
+% 🖼️ Initial Post-Processing
+%******************************************************************
+%
+% This section performs basic post-processing by visualizing:
+%   1) The initial condition u(x, y, 0)
+%   2) The analytical (reference) solution at the final time t = tfin
+
+%========================================================
+% Reshape Solution Vectors
+%========================================================
+
+X = reshape(Node.coords(:,1), Nx, Nz);
+Y = reshape(Node.coords(:,2), Nx, Nz);
+U0_matrix = reshape(U0, Nx, Nz);
+
+%========================================================
+% Plot Initial Condition
+%========================================================
+
+figure('Name', 'Initial Condition u(x,y,0)', 'Color', 'w');
+surf(X, Y, U0_matrix, 'EdgeColor', 'none');
+xlabel('x');
+ylabel('y');
+zlabel('u');
+title('Initial Condition u(x, y, 0)', 'FontWeight', 'bold');
+colormap(turbo);
+colorbar;
+axis([0 Lx 0 Lz 0 Gamma^(1/Delta)]);
+view(-45, 30);
+
+%========================================================
+% Plot Reference Solution at Final Time
+%========================================================
+
+U_exact = reshape(BenchMarkSolution, Nx, Nz);
+
+figure('Name', 'Reference Solution u(x,y,t_{fin})', 'Color', 'w');
+surf(X, Y, U_exact, 'EdgeColor', 'none');
+xlabel('x');
+ylabel('y');
+zlabel('u');
+title('Reference Solution at Final Time t_{fin}', 'FontWeight', 'bold');
+colormap(turbo);
+colorbar;
+axis([0 Lx 0 Lz 0 Gamma^(1/Delta)]);
+view(-45, 30);
+
+%%%% End of Section 6
+%% Section 7: Run Numerical Solver Scripts (Optional)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%******************************************************************
+% ▶️ Run Numerical Time-Integration Schemes
+%******************************************************************
+%
+% Example solver scripts include:
+%   - CNe.m        : Constant Neighbour Scheme
+%   - LNe.m        : Linear Neighbour Scheme
+%   - CLQ2.m       : Quadratic Neighbour Scheme
+%   - RK5.m        : Explicit Runge–Kutta Scheme
+%
+% Each method can be run in two ways:
+%
+% 1️⃣ Manually:
+%     Open the corresponding solver script and run it directly.
+%
+% 2️⃣ Through this driver script:
+%     Uncomment the relevant lines below to execute a method automatically.
+
+%******************************************************************
+% ▶️ Run Constant Neighbour (CNe)
+%******************************************************************
+PathCNe = fullfile(pwd, "CNe.m");
+disp('▶️ Running: Constant Neighbour (CNe)');
+run(PathCNe);
+
+%******************************************************************
+% ▶️ Run Linear Neighbour (LNe)
+%******************************************************************
+PathLNe = fullfile(pwd, "LNe.m");
+disp('▶️ Running: Linear Neighbour (LNe)');
+run(PathLNe);
+
+%******************************************************************
+% ▶️ Run Constant-Linear-Quadratic (CLQ)
+%******************************************************************
+PathCLQ = fullfile(pwd, "CLQ.m");
+disp('▶️ Running: Constant–Linear–Quadratic (CLQ)');
+run(PathCLQ);
+
+%******************************************************************
+% ▶️ Run Constant-Linear-Quadratic with Reuse (CLQ2)
+%******************************************************************
+PathCLQ2 = fullfile(pwd, "CLQ2.m");
+disp('▶️ Running: Constant–Linear–Quadratic – Reuse Stage (CLQ2)');
+run(PathCLQ2);
+
+%%%% End of Section 7
+%% Section 999: References
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%******************************************************************
+% 📚 References
+%******************************************************************
+%
+% [1] Endre Kovács, János Majár, Mahmoud Saleh,
+%     “Unconditionally Positive, Explicit, Fourth Order Method for the 
+%     Diffusion- and Nagumo-Type Diffusion–Reaction Equations,” 
+%     *Applied Numerical Mathematics*, 2024.
+%
+% [2] Endre Kovács, András Gilicz, 
+%     "New Stable Method to Solve Heat Conduction Problems in Extremely Large Systems", 
+%     Design of Machines and Structures, Vol. 8, No. 2, pp. 30–38, 2018.
+%
+% [3] Endre Kovács,
+%     “A class of new stable, explicit methods to solve the non-stationary heat equation,”
+%     Numerical Methods for Partial Differential Equations, vol. 37, no. 3, pp. 2469–2489, 2021.
+%     https://doi.org/10.1002/num.22730
+
+%%%% End of Section 999
+
