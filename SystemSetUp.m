@@ -353,10 +353,13 @@ view(-45, 30);
 %******************************************************************
 %
 % Example solver scripts include:
-%   - CNe.m        : Constant Neighbour Scheme
-%   - LNe.m        : Linear Neighbour Scheme
-%   - CLQ2.m       : Quadratic Neighbour Scheme
-%   - RK5.m        : Explicit Runge–Kutta Scheme
+%   - CNe.m                : Constant Neighbour Scheme
+%   - LNe.m                : Linear Neighbour Scheme
+%   - CLQ2.m               : Quadratic Neighbour Scheme
+%   - RK_Huta.m            : Runge–Kutta Huta Scheme
+%   - RK_Cooper_Verner.m   : Runge-Kutta Cooper-Verner Scheme
+%   - Hopscotch.m          : Hopscotch-CNe-CNe Scheme
+%   - LH_CNe_CNe.m         : LH-CNe-CNe Scheme
 %
 % Each method can be run in two ways:
 %
@@ -393,6 +396,35 @@ run(PathCLQ);
 PathCLQ2 = fullfile(pwd, "CLQ2.m");
 disp('▶️ Running: Constant–Linear–Quadratic – Reuse Stage (CLQ2)');
 run(PathCLQ2);
+
+%******************************************************************
+% ▶️ Run Runge–Kutta Huta Scheme (7 stages (6th order))
+%******************************************************************
+PathRKHuta = fullfile(pwd, "RK_Huta.m");
+disp('▶️ Running: Runge–Kutta Huta (7 stages (6th order))');
+run(PathRKHuta);
+
+% TODO: Cooper-Verner is suffering from incredible huge CPU-time...
+% %******************************************************************
+% % ▶️ Run Runge–Kutta Cooper-Verner Scheme (11-stages, 8th-order)
+% %******************************************************************
+% PathRKCooperVerner = fullfile(pwd, "RK_Cooper_Verner.m");
+% disp('▶️ Running: Runge–Kutta Cooper-Verner (11-stages, 8th-order)');
+% run(PathRKCooperVerner);
+
+%******************************************************************
+% ▶️ Run Hopscotch Method (HS) — CNe / CNe Version
+%******************************************************************
+PathHopscotch = fullfile(pwd, "Hopscotch.m");
+disp('▶️ Running: Hopscotch Method (HS) — CNe / CNe Version');
+run(PathHopscotch);
+
+%******************************************************************
+% ▶️ Run LeapFrog–Hopscotch Method (LH) — CNe / CNe Version
+%******************************************************************
+PathLHCNeCNe = fullfile(pwd, "LH_CNe_CNe.m");
+disp('▶️ Running: LeapFrog–Hopscotch Method (LH) — CNe / CNe Version');
+run(PathLHCNeCNe);
 
 %%%% End of Section 7
 %% Section 999: References

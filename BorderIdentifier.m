@@ -1,8 +1,8 @@
 %% Section 0: General Information
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Name   : Mahmoud Saleh and Endre Kovács                        %%%
-% Date   : 27.01.2026                                            %%%
-% E-mail : mhmodsalh84@gmail.com                                 %%%
+% Authors : Endre Kovács & Mahmoud Saleh                         %%%
+% Date    : 02.02.2026                                           %%%
+% Contact : kendre01@gmail.com & mhmodsalh84@gmail.com           %%%
 %******************************************************************
 %%%             2D Grid Boundary Identification                  %%%
 %%%             for Structured Mesh Applications                 %%%

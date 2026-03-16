@@ -140,7 +140,7 @@ switch caller_name
     %========================================================
     % ▶️ Case 1: Called from CNe
     %========================================================
-    case 'CNe'
+    case {'CNe','Hopscotch',  'LH_CNe_CNe'}
 
         % ----------------------------------------------------
         % Input Assignment
@@ -229,7 +229,7 @@ switch caller_name
         % ▶️ Case 2: Called from LNe, CLQ, CLQ2, or CLL
         %========================================================
 
-    case {'LNe', 'CLQ', 'CLQ2', 'CLL'}
+    case {'LNe', 'CLQ', 'CLQ2', 'CLL',}
 
         % ----------------------------------------------------
         % Input Assignment

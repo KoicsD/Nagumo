@@ -65,6 +65,7 @@ disp('Start CNe')
 %========================================================
 
 Tsim = tfin - t0;                 % Total simulation time interval
+Mh =20
 
 %========================================================
 % 📊 Memory Allocation
@@ -130,8 +131,8 @@ for ih = 1:1:Mh
     %   below (predefined in SystemSetUp.m).
     %
     % Outputs:
-    %   b, ee, ee1 : Coefficients used throughout the multi-stage 
-%                    time-stepping method (CNe, LNe, CLQ).
+    %   b, ee, ee1 : Coefficients used throughout the multi-stage
+    %                    time-stepping method (CNe, LNe, CLQ).
     %
     %     - These control how the solution is updated at each time step.
     %     - Their exact formulas are defined inside the ParametersCalculator function.
@@ -193,6 +194,24 @@ for ih = 1:1:Mh
 
         time = time + dt;
 
+        % ----------------------------------------------------
+        % 🔒 Dirichlet Boundary Condition Update
+        % ----------------------------------------------------
+
+        Kappa = sqrt(4 * Beta * (1 + Delta));
+        Sigma = (Kappa * Delta) / (4 * (1 + Delta));
+        v     = ((1 + Delta - Gamma) * Kappa) / (2 * (1 + Delta));
+
+        borderNodes = [Border.Left; Border.Right; Border.Corners];
+
+        for k = 1:length(borderNodes)
+            i   = borderNodes(k);
+            x_i = Node.coords(i, 1);
+
+            U(i) = (Gamma / 2 * (1 + tanh(Sigma * Gamma * ...
+                (x_i - v * (time) - x0))))^(1 / Delta);
+
+        end
     end
 
     RunTime(ih)  = toc;

@@ -252,6 +252,24 @@ for ih = 1:1:Mh
             ./ (1 + Beta * dt * (U_Temp .^ (2 * Delta) + Gamma));
 
         time = time + dt; % Advance simulation time
+                % ----------------------------------------------------
+        % 🔒 Dirichlet Boundary Condition Update
+        % ----------------------------------------------------
+
+        Kappa = sqrt(4 * Beta * (1 + Delta));
+        Sigma = (Kappa * Delta) / (4 * (1 + Delta));
+        v     = ((1 + Delta - Gamma) * Kappa) / (2 * (1 + Delta));
+
+        borderNodes = [Border.Left; Border.Right; Border.Corners];
+
+        for k = 1:length(borderNodes)
+            i   = borderNodes(k);
+            x_i = Node.coords(i, 1);
+
+            U(i) = (Gamma / 2 * (1 + tanh(Sigma * Gamma * ...
+                (x_i - v * (time) - x0))))^(1 / Delta);
+
+        end
 
     end
 
