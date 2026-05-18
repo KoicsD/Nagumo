@@ -1,0 +1,212 @@
+%% Section 0: General Information
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Authors : Endre Kovács & Mahmoud Saleh                           %%%
+% Date    : 02.02.2026                                             %%%
+% Contact : kendre01@gmail.com & mhmodsalh84@gmail.com             %%%
+%------------------------------------------------------------------
+% Affiliation:                                                     %%%
+%   Endre Kovács — University of Miskolc,                          %%%
+%                  Institute of Physics and Electrical Engineering %%%
+%                                                                  %%%
+%   Mahmoud Saleh — Technical University of Munich (TUM),          %%%
+%                     TUM School of Life Sciences,                 %%%
+%                     BioPAT and Digitalization Group              %%%
+%******************************************************************
+%%%                   Quadratic Neighbour Scheme                   %%%
+%%%                          (CLQ)                                 %%%
+%******************************************************************
+% DESCRIPTION:
+%
+% The Constant-Linear-Quadratic (CLQ) method is an explicit, three-stage
+% time-integration scheme designed to improve temporal accuracy in the
+% numerical solution of diffusion and reaction–diffusion systems.
+%
+% It builds on the Constant Neighbour (CNe) and Linear Neighbour (LNe)
+% frameworks introduced by Kovács et al. (2024) [1], by incorporating
+% a third-stage correction that accounts for quadratic variation in time.
+%
+% The update is based on Eq. (2.15) in [1], which refines the approximation
+% of the linear diffusion term over the interval [t, t + Δt].
+%
+% ▶️ CLQ performs the following sequence:
+%   1️⃣ Stage 1 – Constant Neighbour (CNe) prediction
+%   2️⃣ Stage 2 – Linear Neighbour (LNe) correction
+%   3️⃣ Stage 3 – Quadratic Neighbour (CLQ) refinement
+%
+% After the third stage, the solution at time t + Δt is finalized.
+% No further correction steps are performed in this scheme.
+%
+%%% End of Section 0
+
+
+%% ⚙️ Section 1: Initialization
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%******************************************************************
+% 📦 Import Data
+%******************************************************************
+
+clear;
+clc;
+close all;
+
+%--------------------------------------------------------
+% Automatic script name detection
+%--------------------------------------------------------
+scriptName = mfilename;
+
+%--------------------------------------------------------
+% Use the same output folder created previously
+%--------------------------------------------------------
+outputFolder = fullfile(pwd, 'SavedResults');
+
+if ~exist(outputFolder, 'dir')
+    mkdir(outputFolder);
+end
+
+%--------------------------------------------------------
+% Load required input data from SavedResults folder
+%--------------------------------------------------------
+load(fullfile(outputFolder, 'DataForNumericalMethods.mat'))
+load(fullfile(outputFolder, 'myFile.mat'))
+
+disp(['Start ' scriptName])
+
+%******************************************************************
+% 🔧 Variable Assignment and Preallocation
+%******************************************************************
+
+Tsim = tfin - t0;                 % Total simulation time interval
+
+dt_values        = zeros(Mh,1);          % Time-step sizes
+MaxError         = zeros(Mh,1);          % Maximum error at final time
+RelativeMaxError = zeros(Mh,1);          % Relative Maximum error at final time
+RunTime          = zeros(Mh,1);          % Runtime for each refinement
+
+U  = zeros(N,1);                  % Solution vector
+
+
+%%% End of Section 1
+
+
+%% 🚀 Section 2: CLQ Scheme
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+for ih = 1:Mh
+
+    %========================================================
+    % ⏱️ Time-Step Definition
+    %========================================================
+
+    dt = Tsim / (2^(ih - 1));
+    dt_values(ih,1) = dt;
+
+    fprintf('⏳ %s Scheme: Time step iteration %d out of %d\n', scriptName, ih, Mh);
+
+    %========================================================
+    % 📲 Call NeighbourCalculator
+    %========================================================
+
+    [Neb1, Neb2, Neb3, Neb4] = NeighbourCalculator(M1, Nx, Nz);
+
+    %========================================================
+    % 📲 Call ParametersCalculator
+    %========================================================
+
+    [b, ee, emid, ee1, emid1] = ParametersCalculator(M1, N, dt);
+
+    %========================================================
+    % 🔧 Initialization for Time Integration
+    %========================================================
+
+    time = 0;
+    U    = U0;
+
+    tic
+
+    while (time < Tsim)
+
+        % ----------------------------------------------------
+        % Adjust Time Step to Avoid Overshoot
+        % ----------------------------------------------------
+
+        if (Tsim - time) <= dt
+            dt = min(dt, Tsim - time);
+            [b, ee, emid, ee1, emid1] = ParametersCalculator(M1, N, dt);
+        end
+
+        % ----------------------------------------------------
+        % 📲 Stage 1: Constant Neighbour Predictor
+        % ----------------------------------------------------
+
+        [U_Temp, a0] = ConstantNeighbourCalculator(U, Nx, Nz, ...
+            ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
+
+        U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, time + dt, x0, Beta, Gamma, Delta);
+
+        % ----------------------------------------------------
+        % 📲 Stage 2: Linear Neighbour Correction
+        % ----------------------------------------------------
+
+        [U_Temp, Umid] = LinearNeighbourCalculator('intermediateStage', U_Temp, U, a0, Nx, Nz, ...
+            ee, ee1, emid, emid1, b, dt, Neb1, Neb2, Neb3, Neb4);
+
+        U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, time + dt, x0, Beta, Gamma, Delta);
+
+        % ----------------------------------------------------
+        % 📲 Stage 3: Quadratic Neighbour Correction
+        % ----------------------------------------------------
+
+        U_Temp = QuadraticNeighbourCalculator('FinalStage', Umid, U_Temp, U, a0, Nx, Nz, ...
+            ee, ee1, b, dt, Neb1, Neb2, Neb3, Neb4);
+
+
+        % ----------------------------------------------------
+        % Apply nonlinear reaction term, Eq. (3.4)
+        % ----------------------------------------------------
+
+        U = U_Temp .* (1 + Beta * dt * (1 + Gamma) .* U_Temp.^Delta) ...
+            ./ (1 + Beta * dt * (U_Temp.^(2 * Delta) + Gamma));
+
+        time = time + dt;
+
+        % ----------------------------------------------------
+        % 🔒 Dirichlet Boundary Condition Update
+        % ----------------------------------------------------
+
+        U = ApplyBoundaryConditions(U, Border, Node, time, x0, Beta, Gamma, Delta);
+
+    end
+
+    RunTime(ih)  = toc;
+    MaxError(ih) = max(abs(U - BenchMarkSolution));
+    RelativeMaxError(ih) = MaxError(ih) / max(abs(BenchMarkSolution));
+
+end
+
+%%% End of Section 2
+
+
+%% Section 3: Output and Visualization
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%******************************************************************
+% 💾 Save Results
+%******************************************************************
+
+save(fullfile(outputFolder, [scriptName '.mat']))
+disp(['End ' scriptName])
+
+%******************************************************************
+% 📈 Convergence Plot
+%******************************************************************
+
+figure(1)
+plot(dt_values(:), MaxError(:), ':O', 'LineWidth', 2)
+xlabel('Time Step Size \Deltat')
+ylabel('Maximum Error ||U - U_{ref}||_\infty')
+set(gca, 'XScale', 'log')
+set(gca, 'YScale', 'log')
+grid on
+
+%%% End of Section 3

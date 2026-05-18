@@ -51,10 +51,27 @@ clear;
 clc;
 close all;
 
-load DataForNumericalMethods
-load myFile
+%--------------------------------------------------------
+% Automatic script name detection
+%--------------------------------------------------------
+scriptName = mfilename;
 
-disp('Start CNe')
+%--------------------------------------------------------
+% Use the same output folder created previously
+%--------------------------------------------------------
+outputFolder = fullfile(pwd, 'SavedResults');
+
+if ~exist(outputFolder, 'dir')
+    mkdir(outputFolder);
+end
+
+%--------------------------------------------------------
+% Load required input data from SavedResults folder
+%--------------------------------------------------------
+load(fullfile(outputFolder, 'DataForNumericalMethods.mat'))
+load(fullfile(outputFolder, 'myFile.mat'))
+
+disp(['Start ' scriptName])
 
 %******************************************************************
 %  Variable Assignment and Preallocation
@@ -65,15 +82,16 @@ disp('Start CNe')
 %========================================================
 
 Tsim = tfin - t0;                 % Total simulation time interval
-Mh =20
+Mh = 17;
 
 %========================================================
 % 📊 Memory Allocation
 %========================================================
 
-dt_values = zeros(Mh,1);          % Time-step sizes
-MaxError  = zeros(Mh,1);          % Maximum error at final time
-RunTime   = zeros(Mh,1);          % Runtime for each refinement
+dt_values        = zeros(Mh,1);          % Time-step sizes
+MaxError         = zeros(Mh,1);          % Maximum error at final time
+RelativeMaxError = zeros(Mh,1);          % Relative Maximum error at final time
+RunTime          = zeros(Mh,1);          % Runtime for each refinement
 
 U  = zeros(N,1);                  % Solution vector
 
@@ -94,7 +112,7 @@ for ih = 1:1:Mh
     dt = Tsim / (2^(ih - 1));     % Current time-step size
     dt_values(ih,1) = dt;
 
-    fprintf('⏳ CNe Scheme: Time step iteration %d out of %d\n', ih, Mh);
+    fprintf('⏳ %s Scheme: Time step iteration %d out of %d\n', scriptName, ih, Mh);
 
     %========================================================
     % 📲 Call NeighbourCalculator
@@ -132,11 +150,10 @@ for ih = 1:1:Mh
     %
     % Outputs:
     %   b, ee, ee1 : Coefficients used throughout the multi-stage
-    %                    time-stepping method (CNe, LNe, CLQ).
+    %                time-stepping method (CNe, LNe, CLQ).
     %
     %     - These control how the solution is updated at each time step.
     %     - Their exact formulas are defined inside the ParametersCalculator function.
-
 
     [b, ee, ee1] = ParametersCalculator(M1, N, dt);
 
@@ -146,7 +163,6 @@ for ih = 1:1:Mh
 
     time = 0;                     % Physical time
     U    = U0;                    % Initial condition
-
 
     %========================================================
     % ▶️ Time Integration Using CNe Scheme
@@ -180,17 +196,18 @@ for ih = 1:1:Mh
         %   Details of the computation are described inside the
         %   ConstantNeighbourCalculator function.
 
-        [U_Temp] = ConstantNeighbourCalculator(Border, Node, x0, Nx, Nz, ...
-            Neb1, Neb2, Neb3, Neb4, ...
-            U, ee, ee1, b, time, dt, Beta, Gamma, Delta);
+        U_Temp = ConstantNeighbourCalculator(U, Nx, Nz, ...
+            ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
 
         % ----------------------------------------------------
         %  Update solution with nonlinear reaction contribution,
-        %  as formulated in Eq. (3.4) of reference [1]
+        %  as formulated in Eq. (3.x) of reference [1]
         % ----------------------------------------------------
 
-        U = U_Temp .* (1 + Beta * dt * (1 + Gamma) .* U_Temp.^Delta) ...
-            ./ (1 + Beta * dt * (U_Temp.^(2*Delta) + Gamma));
+        U = 1 ./ ( ...
+            1 + exp( Delta * ( Gamma - U_Temp.^Delta ) * Beta * dt ) ...
+            .* ( U_Temp.^(-Delta) - 1 ) ...
+            ).^(1/Delta);
 
         time = time + dt;
 
@@ -198,24 +215,13 @@ for ih = 1:1:Mh
         % 🔒 Dirichlet Boundary Condition Update
         % ----------------------------------------------------
 
-        Kappa = sqrt(4 * Beta * (1 + Delta));
-        Sigma = (Kappa * Delta) / (4 * (1 + Delta));
-        v     = ((1 + Delta - Gamma) * Kappa) / (2 * (1 + Delta));
+  U = ApplyBoundaryConditions(U, Border, Node, time, x0, Beta, Gamma, Delta);
 
-        borderNodes = [Border.Left; Border.Right; Border.Corners];
-
-        for k = 1:length(borderNodes)
-            i   = borderNodes(k);
-            x_i = Node.coords(i, 1);
-
-            U(i) = (Gamma / 2 * (1 + tanh(Sigma * Gamma * ...
-                (x_i - v * (time) - x0))))^(1 / Delta);
-
-        end
     end
 
     RunTime(ih)  = toc;
     MaxError(ih) = max(abs(U - BenchMarkSolution));
+    RelativeMaxError(ih) = MaxError(ih) / max(abs(BenchMarkSolution));
 
 end
 
@@ -223,8 +229,8 @@ end
 % 💾 Save Results
 %******************************************************************
 
-save CNe
-disp('End CNe')
+save(fullfile(outputFolder, [scriptName '.mat']))
+disp(['End ' scriptName])
 
 %******************************************************************
 % 📈 Convergence Plot

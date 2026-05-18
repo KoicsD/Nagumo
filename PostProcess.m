@@ -3,42 +3,9 @@
 % Authors : Endre Kovács & Mahmoud Saleh                        %%%
 % Date    : 06.10.2025                                          %%%
 % Contact : kendre01@gmail.com & mhmodsalh84@gmail.com          %%%
-%-----------------------------------------------------------------
-% Affiliation:                                                  %%%
-%   Endre Kovács — University of Miskolc,                       %%%
-%                  Institute of Physics and Electrical Eng.     %%%
-%                                                               %%%
-%   Mahmoud Saleh — Technical University of Munich (TUM),       %%%
-%                     TUM School of Life Sciences               %%%
-%                     BioPAT and Digitalization Group           %%%
 %******************************************************************
 %%%                         Post-Process                         %%%
 %******************************************************************
-% DESCRIPTION:
-%
-% This script handles the **automated post-processing and visualization**
-% of results from multiple explicit schemes used to solve the Nagumo Equation.
-%
-% Its core functionalities include:
-%
-%   🔹 Automatically importing all `.mat` result files in the current folder
-%      (excluding setup or auxiliary files).
-%
-%   🔹 Extracting and organizing key metrics:
-%         • MaxError    : Maximum absolute error ||U − U_ref||∞
-%         • RunTime     : Total runtime per method
-%         • dt_values   : Time step sizes used for refinement
-%
-%   🔹 Generating a log–log convergence plot:
-%         • MaxError vs. Time Step Size Δt
-%         • Each numerical method is plotted with a distinct color and label
-%
-% The script is **method-agnostic** and compatible with any solver output,
-% provided the `.mat` file contains the expected variables:
-%
-%       → MaxError, RunTime, dt_values
-%
-%%% End of Section 0
 
 %% Section 1: Import Results Automatically
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -47,137 +14,297 @@ clear;
 clc;
 close all;
 
-%******************************************************************
-% 🔍 Auto-Detect and Filter .mat Files
-%******************************************************************
+resultsFolder = fullfile(pwd, 'SavedResults');
 
-matFiles = dir('*.mat');                      % Detect all .mat files
-fileNames = erase({matFiles.name}, '.mat');   % Strip extensions
+if ~exist(resultsFolder, 'dir')
+    error('The folder "SavedResults" does not exist.');
+end
 
-% List of files to exclude from loading
+matFiles  = dir(fullfile(resultsFolder, '*.mat'));
+fileNames = erase({matFiles.name}, '.mat');
+
 excludedFiles = {'DataForNumericalMethods', 'myFile', 'Geometrydata'};
 fileNames = setdiff(fileNames, excludedFiles, 'stable');
 
-% Display detected result files
-disp('📂 Detected result files (after exclusion):');
-disp(fileNames);
-
-%******************************************************************
-% 🧮 Preallocate Storage Structures
-%******************************************************************
-
-MaxError_all = struct();
-RunTime_all  = struct();
-dt_all       = struct();
-
-%******************************************************************
-% 📥 Load Data from Each File
-%******************************************************************
-
-for k = 1:numel(fileNames)
-    fname = fileNames{k};
-    load(fname);  % Loads: MaxError, RunTime, dt_values
-    
-    MaxError_all.(fname) = MaxError;
-    RunTime_all.(fname)  = RunTime;
-    dt_all.(fname)       = dt_values;
+if isempty(fileNames)
+    error('No result files were found in "SavedResults".');
 end
 
-%%% End of Section 1
-%% Section 2: Plotting — Error vs. Time Step Size
+%% Classify Detected Files
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-figure(1); clf;
+schemeFamilies = {'CNe', 'LNe', 'CLQ', 'CLQ2', 'CLQ3', 'Other'};
+
+familyFiles.CNe   = {};
+familyFiles.LNe   = {};
+familyFiles.CLQ   = {};
+familyFiles.CLQ2  = {};
+familyFiles.CLQ3  = {};
+familyFiles.Other = {};
+
+for k = 1:numel(fileNames)
+
+    fname = fileNames{k};
+    family = DetectFamily(fname);
+
+    familyFiles.(family){end+1} = fname;
+
+end
+
+disp(' ')
+disp('📂 Detected result files grouped by scheme family:')
+disp('--------------------------------------------------')
+
+Family = {};
+NumberOfFiles = [];
+DetectedFiles = {};
+
+for k = 1:numel(schemeFamilies)
+
+    family = schemeFamilies{k};
+    files  = familyFiles.(family);
+
+    if isempty(files)
+        continue;
+    end
+
+    Family{end+1,1}        = family;
+    NumberOfFiles(end+1,1) = numel(files);
+    DetectedFiles{end+1,1} = strjoin(files, ', ');
+
+end
+
+disp(table(Family, NumberOfFiles, DetectedFiles))
+
+%% Load Data
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+MaxError_all          = struct();
+RelativeMaxError_all = struct();
+RunTime_all           = struct();
+dt_all                = struct();
+
+MissingRelativeError = {};
+
+for k = 1:numel(fileNames)
+
+    fname = fileNames{k};
+    data  = load(fullfile(resultsFolder, [fname '.mat']));
+
+    if isfield(data, 'MaxError') && isfield(data, 'RunTime') && isfield(data, 'dt_values')
+
+        MaxError_all.(fname) = data.MaxError;
+        RunTime_all.(fname)  = data.RunTime;
+        dt_all.(fname)       = data.dt_values;
+
+        % ----------------------------------------------------
+        % Relative maximum error
+        % ----------------------------------------------------
+        % Only use RelativeMaxError if it was explicitly saved
+        % inside the result file.
+        % ----------------------------------------------------
+
+        if isfield(data, 'RelativeMaxError')
+
+            RelativeMaxError_all.(fname) = data.RelativeMaxError;
+
+        else
+
+            fileFamily = DetectFamily(fname);
+
+            MissingRelativeError{end+1,1} = fileFamily;
+            MissingRelativeError{end,2}   = fname;
+
+        end
+
+    else
+        warning('File "%s.mat" does not contain MaxError, RunTime, and dt_values. Skipped.', fname);
+    end
+
+end
 
 %******************************************************************
-% 🎨 Define Custom Color Palette
+% 📋 Display Files Missing RelativeMaxError
 %******************************************************************
 
-magenta         = [1 0 1];
-yellowgreen     = [0.65 0.95 0];
-green           = [0 0.9 0.4];
-light_greenblue = [0 0.8 0.9];
-lightblue       = [0.5 0.8 1];
-darkblue        = [0.1 0.1 0.7];
-purple          = [0.5 0 0.5];
-honey           = [0.9290 0.6940 0.1250];
-blue            = [0 0 1];
-blood           = [0.6350 0.0780 0.1840];
-lightblood      = [0.8500 0.3250 0.0980];
-mahmoud1        = [0.4940 0.1840 0.5560];
-mahmoud2        = [0.3010 0.7450 1];
-red             = [1 0 0];
+if ~isempty(MissingRelativeError)
 
-colorList = {yellowgreen, green, light_greenblue, lightblue, darkblue, ...
-             purple, red, honey, blood, lightblood, mahmoud1, mahmoud2, ...
-             blue, magenta};
+    disp(' ')
+    disp('⚠️ Files missing saved RelativeMaxError:')
+    disp('----------------------------------------')
 
-%******************************************************************
-% 🔷 Define Method Families and Marker Symbols
-%******************************************************************
+    MissingRelativeErrorTable = cell2table(MissingRelativeError, ...
+        'VariableNames', {'SchemeFamily', 'FileName'});
 
-% Constant-Neighbour-based methods (CNe, LNe, CLQ, CLQ2, ...)
-familyMarkers.CLQn = 'o';
+    disp(MissingRelativeErrorTable)
 
-% Runge–Kutta-based methods (RK5, RK6, RK_Cooper_Verner, ...)
-familyMarkers.RK = 's';
+else
 
-% Fallback marker for unclassified methods
-defaultMarker = '*';
+    disp(' ')
+    disp('✅ All detected result files contain saved RelativeMaxError.')
 
-%******************************************************************
-% 🔗 Define Line Style Pattern
-%******************************************************************
+end
+
+%% Section 2: Plot Style Definitions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+symbolSets.CNe  = {'o'};
+symbolSets.LNe  = {'^', 'v', '>', '<'};
+symbolSets.CLQ  = {'s', 'd'};
+symbolSets.CLQ2 = {'p', 'h'};
+symbolSets.CLQ3 = {'x', '+', '|', '_'};
+
+defaultMarkers = {'*'};
+
+colorSets.CNe = {
+    [0.0000 0.4470 0.7410], ...
+    [0.3010 0.7450 0.9330], ...
+    [0.0000 0.2000 0.7000], ...
+    [0.2000 0.6000 1.0000]
+};
+
+colorSets.LNe = {
+    [0.4660 0.6740 0.1880], ...
+    [0.0000 0.6000 0.3000], ...
+    [0.6500 0.9500 0.0000], ...
+    [0.0000 0.9000 0.4000]
+};
+
+colorSets.CLQ = {
+    [0.8500 0.3250 0.0980], ...
+    [0.9290 0.6940 0.1250], ...
+    [0.6350 0.0780 0.1840], ...
+    [1.0000 0.5000 0.0000]
+};
+
+colorSets.CLQ2 = {
+    [0.4940 0.1840 0.5560], ...
+    [0.7000 0.3000 0.9000], ...
+    [0.5000 0.0000 0.5000], ...
+    [0.8000 0.4000 1.0000]
+};
+
+colorSets.CLQ3 = {
+    [1.0000 0.0000 0.0000], ...
+    [1.0000 0.0000 1.0000], ...
+    [0.8000 0.0000 0.2000], ...
+    [0.6000 0.0000 0.0000]
+};
+
+defaultColors = {
+    [0.0000 0.0000 0.0000], ...
+    [0.4000 0.4000 0.4000]
+};
 
 lineStyleList = {'-', '--', ':', '-.'};
 
-%******************************************************************
-% 📊 Loop Over Methods and Plot Error vs. Time Step Size
-%******************************************************************
+%% Section 3: Absolute Error — All Methods
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+PlotAllMethods(fileNames, MaxError_all, dt_all, ...
+    symbolSets, colorSets, defaultMarkers, defaultColors, lineStyleList, ...
+    'Maximum Error ||U - U_{ref}||_\infty', ...
+    'Absolute Error vs. Time Step Size for All Methods', 1);
+
+%% Section 4: Absolute Error — Each Family
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+figureCounter = 2;
+
+for f = 1:numel(schemeFamilies)
+
+    family = schemeFamilies{f};
+
+    if isempty(familyFiles.(family))
+        continue;
+    end
+
+    PlotFamilyMethods(family, familyFiles.(family), MaxError_all, dt_all, ...
+        symbolSets, colorSets, defaultMarkers, defaultColors, lineStyleList, ...
+        'Maximum Error ||U - U_{ref}||_\infty', ...
+        ['Absolute Error vs. Time Step Size — ' family ' Family'], ...
+        figureCounter);
+
+    figureCounter = figureCounter + 1;
+
+end
+
+%% Section 5: Relative Error — All Methods
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+PlotAllMethods(fileNames, RelativeMaxError_all, dt_all, ...
+    symbolSets, colorSets, defaultMarkers, defaultColors, lineStyleList, ...
+    'Relative Maximum Error', ...
+    'Relative Error vs. Time Step Size for All Methods', ...
+    figureCounter);
+
+figureCounter = figureCounter + 1;
+
+%% Section 6: Relative Error — Each Family
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+for f = 1:numel(schemeFamilies)
+
+    family = schemeFamilies{f};
+
+    if isempty(familyFiles.(family))
+        continue;
+    end
+
+    PlotFamilyMethods(family, familyFiles.(family), RelativeMaxError_all, dt_all, ...
+        symbolSets, colorSets, defaultMarkers, defaultColors, lineStyleList, ...
+        'Relative Maximum Error', ...
+        ['Relative Error vs. Time Step Size — ' family ' Family'], ...
+        figureCounter);
+
+    figureCounter = figureCounter + 1;
+
+end
+
+%% Local Functions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+function PlotAllMethods(fileNames, ErrorStruct, dt_all, ...
+    symbolSets, colorSets, defaultMarkers, defaultColors, lineStyleList, ...
+    yLabelText, titleText, figNumber)
+
+figure(figNumber);
+clf;
+hold on;
+
+categoryCounter.CNe   = 0;
+categoryCounter.LNe   = 0;
+categoryCounter.CLQ   = 0;
+categoryCounter.CLQ2  = 0;
+categoryCounter.CLQ3  = 0;
+categoryCounter.Other = 0;
+
+plottedMethods = 0;
 
 for k = 1:numel(fileNames)
 
     fname = fileNames{k};
 
-    %==============================================================
-    % 🔍 Detect Method Family Based on File Name
-    %==============================================================
-
-    if startsWith(fname, {'CNe','LNe','CLQ'})
-        family = 'CLQn';            % Constant-Neighbour family
-    elseif startsWith(fname, 'RK')
-        family = 'RK';            % Runge–Kutta family
-    else
-        family = 'Unknown';
+    if ~isfield(ErrorStruct, fname) || ~isfield(dt_all, fname)
+        continue;
     end
 
-    %==============================================================
-    % 🎨 Assign Color (unique per method)
-    %==============================================================
+    x = dt_all.(fname);
+    y = ErrorStruct.(fname);
 
-    color = colorList{mod(k-1, numel(colorList)) + 1};
-
-    %==============================================================
-    % 🔷 Assign Marker (shared within family)
-    %==============================================================
-
-    if isfield(familyMarkers, family)
-        marker = familyMarkers.(family);
-    else
-        marker = defaultMarker;
+    if isempty(x) || isempty(y) || all(~isfinite(x)) || all(~isfinite(y))
+        continue;
     end
 
-    %==============================================================
-    % 🔗 Assign Line Style (cycled)
-    %==============================================================
+    category = DetectFamily(fname);
 
-    lineStyle = lineStyleList{mod(k-1, numel(lineStyleList)) + 1};
+    categoryCounter.(category) = categoryCounter.(category) + 1;
+    idx = categoryCounter.(category);
 
-    %==============================================================
-    % 📈 Plot
-    %==============================================================
+    [marker, color, lineStyle] = GetPlotStyle(category, idx, ...
+        symbolSets, colorSets, defaultMarkers, defaultColors, lineStyleList);
 
-    plot(dt_all.(fname), MaxError_all.(fname), ...
+    plot(x, y, ...
         'LineStyle', lineStyle, ...
         'Marker', marker, ...
         'Color', color, ...
@@ -185,24 +312,102 @@ for k = 1:numel(fileNames)
         'MarkerSize', 8, ...
         'DisplayName', fname);
 
-    hold on;
+    plottedMethods = plottedMethods + 1;
+
 end
 
-%******************************************************************
-% 🛠️ Customize Axes, Labels, and Legend
-%******************************************************************
+FormatFigure(yLabelText, titleText, plottedMethods);
 
-legend('show', 'Location', 'best', ...
-       'FontName', 'Times New Roman', ...
-       'FontWeight', 'bold', ...
-       'FontSize', 16, ...
-       'FontAngle', 'italic');
+hold off;
 
-xlabel('Time Step Size \Deltat', ...
-       'FontSize', 16, 'FontWeight', 'bold');
+end
 
-ylabel('Maximum Error ||U - U_{ref}||_\infty', ...
-       'FontSize', 16, 'FontWeight', 'bold');
+function PlotFamilyMethods(family, files, ErrorStruct, dt_all, ...
+    symbolSets, colorSets, defaultMarkers, defaultColors, lineStyleList, ...
+    yLabelText, titleText, figNumber)
+
+figure(figNumber);
+clf;
+hold on;
+
+plottedFamilyMethods = 0;
+
+for k = 1:numel(files)
+
+    fname = files{k};
+
+    if ~isfield(ErrorStruct, fname) || ~isfield(dt_all, fname)
+        continue;
+    end
+
+    x = dt_all.(fname);
+    y = ErrorStruct.(fname);
+
+    if isempty(x) || isempty(y) || all(~isfinite(x)) || all(~isfinite(y))
+        continue;
+    end
+
+    [marker, color, lineStyle] = GetPlotStyle(family, k, ...
+        symbolSets, colorSets, defaultMarkers, defaultColors, lineStyleList);
+
+    plot(x, y, ...
+        'LineStyle', lineStyle, ...
+        'Marker', marker, ...
+        'Color', color, ...
+        'LineWidth', 1.8, ...
+        'MarkerSize', 8, ...
+        'DisplayName', fname);
+
+    plottedFamilyMethods = plottedFamilyMethods + 1;
+
+end
+
+FormatFigure(yLabelText, titleText, plottedFamilyMethods);
+
+hold off;
+
+end
+
+function family = DetectFamily(fname)
+
+if startsWith(fname, 'CLQ3')
+    family = 'CLQ3';
+elseif startsWith(fname, 'CLQ2')
+    family = 'CLQ2';
+elseif startsWith(fname, 'CLQ')
+    family = 'CLQ';
+elseif startsWith(fname, 'LNe')
+    family = 'LNe';
+elseif startsWith(fname, 'CNe')
+    family = 'CNe';
+else
+    family = 'Other';
+end
+
+end
+
+function [marker, color, lineStyle] = GetPlotStyle(category, idx, ...
+    symbolSets, colorSets, defaultMarkers, defaultColors, lineStyleList)
+
+if isfield(symbolSets, category)
+    markerList = symbolSets.(category);
+else
+    markerList = defaultMarkers;
+end
+
+if isfield(colorSets, category)
+    colorListLocal = colorSets.(category);
+else
+    colorListLocal = defaultColors;
+end
+
+marker    = markerList{mod(idx-1, numel(markerList)) + 1};
+color     = colorListLocal{mod(idx-1, numel(colorListLocal)) + 1};
+lineStyle = lineStyleList{mod(idx-1, numel(lineStyleList)) + 1};
+
+end
+
+function FormatFigure(yLabelText, titleText, plottedMethods)
 
 set(gca, 'XScale', 'log', 'YScale', 'log');
 grid on;
@@ -214,7 +419,23 @@ Ax.FontWeight     = 'bold';
 Ax.TickLength     = [0.018 0.035];
 Ax.LineWidth      = 1.2;
 
-title('Error vs. Time Step Size for All Methods', ...
+xlabel('Time Step Size \Deltat', ...
+       'FontSize', 16, 'FontWeight', 'bold');
+
+ylabel(yLabelText, ...
+       'FontSize', 16, 'FontWeight', 'bold');
+
+title(titleText, ...
       'FontWeight', 'bold', 'FontSize', 18);
 
-%%% End of Section 2
+if plottedMethods > 0
+    legend('show', 'Location', 'best', ...
+           'FontName', 'Times New Roman', ...
+           'FontWeight', 'bold', ...
+           'FontSize', 14, ...
+           'FontAngle', 'italic');
+else
+    warning('No valid methods were plotted.');
+end
+
+end

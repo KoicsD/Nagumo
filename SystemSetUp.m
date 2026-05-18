@@ -56,8 +56,8 @@ delete(findall(0, 'Type', 'figure'));
 
 Lx = 1;                  % Length of the domain in x-direction
 Lz = 1;                  % Length of the domain in z-direction
-Nx = 201;                % Number of grid points along x
-Nz = 201;                % Number of grid points along z
+Nx = 101;                % Number of grid points along x
+Nz = 101;                % Number of grid points along z
 N  = Nx * Nz;            % Total number of grid points (nodes)
 dx = Lx / (Nx - 1);      % Spatial step size in x-direction
 dz = Lz / (Nz - 1);      % Spatial step size in z-direction
@@ -69,16 +69,15 @@ x0 = 0.5;                % Initial location of the wave front or peak
 %========================================================
 
 t0   = 0;                % Initial simulation time
-tfin = 0.1;              % Final simulation time
+tfin = 0.03;              % Final simulation time
 Mh   = 18;               % Number of time-step refinements (for loop control)
-
 
 %========================================================
 % Coefficients in Nagumo Equation
 %========================================================
 
-Beta  = 0.17;
-Gamma = 2.5;
+Beta  = 400;
+Gamma = 1.00;
 Delta = 2;
 
 %******************************************************************
@@ -278,10 +277,19 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %******************************************************************
+% 💾 Create output folder if it does not exist
+%******************************************************************
+outputFolder = fullfile(pwd, 'SavedResults');
+
+if ~exist(outputFolder, 'dir')
+    mkdir(outputFolder);
+end
+
+%******************************************************************
 % 💾 Save all relevant variables to a .mat file for use in numerical solvers
 %******************************************************************
 
-save('DataForNumericalMethods.mat',  ...
+save(fullfile(outputFolder, 'DataForNumericalMethods.mat'),  ...
     'Border', 'Node', 'x0', 'Nx', 'Nz', 'N', ...
     'Beta', 'Gamma', 'Delta', 'tfin', 't0', 'Mh', ...
     'U0', 'M1', 'StiffRatio', 'dtMAX', 'BenchMarkSolution')
@@ -290,7 +298,7 @@ save('DataForNumericalMethods.mat',  ...
 % 💽 Save M1 separately using v7.3 format (useful for large matrices)
 %******************************************************************
 
-save('myFile.mat', 'M1', '-v7.3')
+save(fullfile(outputFolder, 'myFile.mat'), 'M1', '-v7.3')
 
 %%%% End of Section 5
 %% Section 6: Initial Post-Processing and Visualization
@@ -345,86 +353,59 @@ axis([0 Lx 0 Lz 0 Gamma^(1/Delta)]);
 view(-45, 30);
 
 %%%% End of Section 6
-%% Section 7: Run Numerical Solver Scripts (Optional)
+%% Section 7: Run Numerical Solver Scripts
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-%******************************************************************
-% ▶️ Run Numerical Time-Integration Schemes
-%******************************************************************
-%
-% Example solver scripts include:
-%   - CNe.m                : Constant Neighbour Scheme
-%   - LNe.m                : Linear Neighbour Scheme
-%   - CLQ2.m               : Quadratic Neighbour Scheme
-%   - RK_Huta.m            : Runge–Kutta Huta Scheme
-%   - RK_Cooper_Verner.m   : Runge-Kutta Cooper-Verner Scheme
-%   - Hopscotch.m          : Hopscotch-CNe-CNe Scheme
-%   - LH_CNe_CNe.m         : LH-CNe-CNe Scheme
-%
-% Each method can be run in two ways:
-%
-% 1️⃣ Manually:
-%     Open the corresponding solver script and run it directly.
-%
-% 2️⃣ Through this driver script:
-%     Uncomment the relevant lines below to execute a method automatically.
-
-%******************************************************************
-% ▶️ Run Constant Neighbour (CNe)
-%******************************************************************
-PathCNe = fullfile(pwd, "CNe.m");
-disp('▶️ Running: Constant Neighbour (CNe)');
-run(PathCNe);
-
-%******************************************************************
-% ▶️ Run Linear Neighbour (LNe)
-%******************************************************************
-PathLNe = fullfile(pwd, "LNe.m");
-disp('▶️ Running: Linear Neighbour (LNe)');
-run(PathLNe);
-
-%******************************************************************
-% ▶️ Run Constant-Linear-Quadratic (CLQ)
-%******************************************************************
-PathCLQ = fullfile(pwd, "CLQ.m");
-disp('▶️ Running: Constant–Linear–Quadratic (CLQ)');
-run(PathCLQ);
-
-%******************************************************************
-% ▶️ Run Constant-Linear-Quadratic with Reuse (CLQ2)
-%******************************************************************
-PathCLQ2 = fullfile(pwd, "CLQ2.m");
-disp('▶️ Running: Constant–Linear–Quadratic – Reuse Stage (CLQ2)');
-run(PathCLQ2);
-
-%******************************************************************
-% ▶️ Run Runge–Kutta Huta Scheme (7 stages (6th order))
-%******************************************************************
-PathRKHuta = fullfile(pwd, "RK_Huta.m");
-disp('▶️ Running: Runge–Kutta Huta (7 stages (6th order))');
-run(PathRKHuta);
-
-% TODO: Cooper-Verner is suffering from incredible huge CPU-time...
+% 
 % %******************************************************************
-% % ▶️ Run Runge–Kutta Cooper-Verner Scheme (11-stages, 8th-order)
+% % ▶️ Run Numerical Time-Integration Schemes
 % %******************************************************************
-% PathRKCooperVerner = fullfile(pwd, "RK_Cooper_Verner.m");
-% disp('▶️ Running: Runge–Kutta Cooper-Verner (11-stages, 8th-order)');
-% run(PathRKCooperVerner);
-
-%******************************************************************
-% ▶️ Run Hopscotch Method (HS) — CNe / CNe Version
-%******************************************************************
-PathHopscotch = fullfile(pwd, "Hopscotch.m");
-disp('▶️ Running: Hopscotch Method (HS) — CNe / CNe Version');
-run(PathHopscotch);
-
-%******************************************************************
-% ▶️ Run LeapFrog–Hopscotch Method (LH) — CNe / CNe Version
-%******************************************************************
-PathLHCNeCNe = fullfile(pwd, "LH_CNe_CNe.m");
-disp('▶️ Running: LeapFrog–Hopscotch Method (LH) — CNe / CNe Version');
-run(PathLHCNeCNe);
+% %
+% % This section runs all available numerical solver scripts automatically.
+% %
+% % The scripts are grouped according to their scheme family:
+% %
+% %   - CNe   : Constant Neighbour schemes
+% %   - LNe   : Linear Neighbour schemes
+% %   - CLQ   : Constant-Linear-Quadratic schemes
+% %   - CLQ2  : CLQ schemes with two quadratic stages
+% %   - CLQ3  : CLQ schemes with three quadratic stages
+% %
+% % Each script saves its results automatically inside the SavedResults folder.
+% 
+% %******************************************************************
+% % 📋 List of Solver Scripts
+% %******************************************************************
+% 
+% solverScripts = { ...
+%     'CNeNew', 'CNeNewStrang', 'CNeOld', 'CNeOldStrang', ...
+%     'LNeNew', 'LNeNewStrang', 'LNeOld', 'LNeOldStrang', ...
+%     'CLQNew', 'CLQNewStrang', 'CLQOld', 'CLQOldStrang', ...
+%     'CLQ2New', 'CLQ2NewStrang', 'CLQ2Old', 'CLQ2OldStrang', ...
+%     'CLQ3New', 'CLQ3NewStrang', 'CLQ3Old', 'CLQ3OldStrang' ...
+% };
+% 
+% %******************************************************************
+% % ▶️ Execute Solver Scripts
+% %******************************************************************
+% 
+% for k = 1:numel(solverScripts)
+% 
+%     scriptNameToRun = solverScripts{k};
+%     scriptPath      = fullfile(pwd, [scriptNameToRun '.m']);
+% 
+%     if exist(scriptPath, 'file')
+% 
+%         fprintf('\n▶️ Running: %s\n', scriptNameToRun);
+%         run(scriptPath);
+%         fprintf('✅ Finished: %s\n', scriptNameToRun);
+% 
+%     else
+% 
+%         warning('Solver script "%s.m" was not found and will be skipped.', scriptNameToRun);
+% 
+%     end
+% 
+% end
 
 %%%% End of Section 7
 %% Section 999: References
