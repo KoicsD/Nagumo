@@ -353,59 +353,63 @@ axis([0 Lx 0 Lz 0 Gamma^(1/Delta)]);
 view(-45, 30);
 
 %%%% End of Section 6
-%% Section 7: Run Numerical Solver Scripts
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% 
-% %******************************************************************
-% % ▶️ Run Numerical Time-Integration Schemes
-% %******************************************************************
-% %
-% % This section runs all available numerical solver scripts automatically.
-% %
-% % The scripts are grouped according to their scheme family:
-% %
-% %   - CNe   : Constant Neighbour schemes
-% %   - LNe   : Linear Neighbour schemes
-% %   - CLQ   : Constant-Linear-Quadratic schemes
-% %   - CLQ2  : CLQ schemes with two quadratic stages
-% %   - CLQ3  : CLQ schemes with three quadratic stages
-% %
-% % Each script saves its results automatically inside the SavedResults folder.
-% 
-% %******************************************************************
-% % 📋 List of Solver Scripts
-% %******************************************************************
-% 
-% solverScripts = { ...
-%     'CNeNew', 'CNeNewStrang', 'CNeOld', 'CNeOldStrang', ...
-%     'LNeNew', 'LNeNewStrang', 'LNeOld', 'LNeOldStrang', ...
-%     'CLQNew', 'CLQNewStrang', 'CLQOld', 'CLQOldStrang', ...
-%     'CLQ2New', 'CLQ2NewStrang', 'CLQ2Old', 'CLQ2OldStrang', ...
-%     'CLQ3New', 'CLQ3NewStrang', 'CLQ3Old', 'CLQ3OldStrang' ...
-% };
-% 
-% %******************************************************************
-% % ▶️ Execute Solver Scripts
-% %******************************************************************
-% 
-% for k = 1:numel(solverScripts)
-% 
-%     scriptNameToRun = solverScripts{k};
-%     scriptPath      = fullfile(pwd, [scriptNameToRun '.m']);
-% 
-%     if exist(scriptPath, 'file')
-% 
-%         fprintf('\n▶️ Running: %s\n', scriptNameToRun);
-%         run(scriptPath);
-%         fprintf('✅ Finished: %s\n', scriptNameToRun);
-% 
-%     else
-% 
-%         warning('Solver script "%s.m" was not found and will be skipped.', scriptNameToRun);
-% 
-%     end
-% 
-% end
+% Section 7: Run Numerical Solver Scripts
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%******************************************************************
+% ▶️ Run Numerical Time-Integration Schemes
+%******************************************************************
+%
+% This section runs all available numerical solver scripts automatically.
+%
+% The scripts are grouped according to their scheme family:
+%
+%   - CNe   : Constant Neighbour schemes
+%   - LNe   : Linear Neighbour schemes
+%   - CLQ   : Constant-Linear-Quadratic schemes
+%   - CLQ2  : CLQ schemes with two quadratic stages
+%   - CLQ3  : CLQ schemes with three quadratic stages
+%
+% Each script saves its results automatically inside the SavedResults folder.
+
+%******************************************************************
+% 📋 List of Solver Scripts
+%******************************************************************
+
+solverScripts = { ...
+    'CNeNew', 'CNeNewStrang', 'CNeOld', 'CNeOldStrang', ...
+    'LNeNew', 'LNeNewStrang', 'LNeOld', 'LNeOldStrang', ...
+    'CLQNew', 'CLQNewStrang', 'CLQOld', 'CLQOldStrang', ...
+    'CLQ2New', 'CLQ2NewStrang', 'CLQ2Old', 'CLQ2OldStrang', ...
+    'CLQ3New', 'CLQ3NewStrang', 'CLQ3Old', 'CLQ3OldStrang' ...
+};
+
+%******************************************************************
+% ▶️ Execute Solver Scripts
+%******************************************************************
+
+for k = 1:numel(solverScripts)
+
+    scriptNameToRun = solverScripts{k};
+    %scriptPath = fullfile(pwd, [scriptNameToRun '.m']); % maybe simpler not to bother about path
+
+    if exist([scriptNameToRun '.m'], 'file')
+
+        fprintf('\n▶️ Running: %s\n', scriptNameToRun);
+        safeRunScript(scriptNameToRun);  % let's nest invocation to an inner scope
+        fprintf('✅ Finished: %s\n', scriptNameToRun);
+
+    else
+
+        warning('Solver script "%s.m" was not found and will be skipped.', scriptNameToRun);
+        
+        % TODO: Consider making possible to move on to next algorithm not
+        % only if script is not found but also on other types of error
+        % (using try-catch syntax)
+
+    end
+
+end
 
 %%%% End of Section 7
 %% Section 999: References
@@ -431,3 +435,7 @@ view(-45, 30);
 
 %%%% End of Section 999
 
+
+function safeRunScript(scriptName)  % need to avoid clearing variables of SystemSetup.m by 'clear' in invoked script
+    run(scriptName)  % maybe simpler not to bother about paths
+end
