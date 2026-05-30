@@ -75,16 +75,36 @@ end
 % 📥 Input Assignment
 %******************************************************************
 
-U     = varargin{1};
-Nx    = varargin{2};
-Nz    = varargin{3};
-ee    = varargin{4};
-ee1   = varargin{5};
-b     = varargin{6};
-Neb1  = varargin{7};
-Neb2  = varargin{8};
-Neb3  = varargin{9};
-Neb4  = varargin{10};
+switch nargin
+    case 10
+        U     = varargin{1};
+        U_neb = U;
+        Nx    = varargin{2};
+        Nz    = varargin{3};
+        ee    = varargin{4};
+        ee1   = varargin{5};
+        b     = varargin{6};
+        Neb1  = varargin{7};
+        Neb2  = varargin{8};
+        Neb3  = varargin{9};
+        Neb4  = varargin{10};
+
+    case 11  % for CpC stages
+        U     = varargin{1};
+        U_neb = varargin{2};  % different input to get neighbour effect from
+        Nx    = varargin{3};
+        Nz    = varargin{4};
+        ee    = varargin{5};
+        ee1   = varargin{6};
+        b     = varargin{7};
+        Neb1  = varargin{8};
+        Neb2  = varargin{9};
+        Neb3  = varargin{10};
+        Neb4  = varargin{11};
+
+    otherwise
+        error('Invalid number of arguments, expected 10 or 11, got %d', nargin)
+end
 
 %******************************************************************
 % 📊 Pre-Allocation
@@ -103,19 +123,19 @@ for i = 1:N
     rx = rem(i, Nx);
 
     if (rx > 1 || rx < 1)
-        a0(i) = a0(i) + Neb1(i) * U(i - 1);  % Left
+        a0(i) = a0(i) + Neb1(i) * U_neb(i - 1);  % Left
     end
 
     if (rx > 0)
-        a0(i) = a0(i) + Neb2(i) * U(i + 1);  % Right
+        a0(i) = a0(i) + Neb2(i) * U_neb(i + 1);  % Right
     end
 
     if (i > Nx)
-        a0(i) = a0(i) + Neb3(i) * U(i - Nx); % Upper
+        a0(i) = a0(i) + Neb3(i) * U_neb(i - Nx); % Upper
     end
 
     if (i <= Nx * (Nz - 1))
-        a0(i) = a0(i) + Neb4(i) * U(i + Nx); % Lower
+        a0(i) = a0(i) + Neb4(i) * U_neb(i + Nx); % Lower
     end
 
     U_Temp(i) = U(i) * ee(i) + (a0(i) / b(i)) * ee1(i);

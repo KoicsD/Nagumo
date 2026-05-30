@@ -107,7 +107,7 @@ switch caller_name
     %========================================================
     % ▶️ Case 1: Strang-based schemes using closed-form exponential formula
     %========================================================
-    case {'CNeNewStrang', 'LNeNewStrang', 'CLQNewStrang', 'CLQ2NewStrang', 'CLQ3NewStrang', ...
+    case {'CNeNewStrang', 'CpCNewStrang', 'LNeNewStrang', 'CLQNewStrang', 'CLQ2NewStrang', 'CLQ3NewStrang', ...
           'HopscotchStrang', 'LH_CNe_CNe_Strang'}
 
         % ----------------------------------------------------
@@ -127,7 +127,7 @@ switch caller_name
     %========================================================
     % ▶️ Case 2: Strang-based schemes using rational formula
     %========================================================
-    case {'CNeOldStrang', 'LNeOldStrang', 'CLQOldStrang', 'CLQ2OldStrang', 'CLQ3OldStrang'}
+    case {'CNeOldStrang', 'CpCOldStrang', 'LNeOldStrang', 'CLQOldStrang', 'CLQ2OldStrang', 'CLQ3OldStrang'}
 
         % ----------------------------------------------------
         % Rational operator update based on Eq. (3.4)-type form
