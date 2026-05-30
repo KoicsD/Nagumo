@@ -370,6 +370,13 @@ view(-45, 30);
 %     Uncomment the relevant lines below to execute a method automatically.
 
 %******************************************************************
+% ▶️ Run Explicit Euler
+%******************************************************************
+PathEuler = fullfile(pwd, "Euler.m");
+disp('▶️ Running: Explicit Euler');
+run(PathEuler);
+
+%******************************************************************
 % ▶️ Run Constant Neighbour (CNe)
 %******************************************************************
 PathCNe = fullfile(pwd, "CNe.m");
