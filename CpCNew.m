@@ -12,20 +12,22 @@
 %                     TUM School of Life Sciences,                 %%%
 %                     BioPAT and Digitalization Group              %%%
 %******************************************************************
-%%%                       CpC Scheme                               %%%
+%%%              Constant Predictor-Corrector Scheme               %%%
+%%%                          (CpC)                                 %%%
 %******************************************************************
 % DESCRIPTION:
 %
-% The Linear Neighbour (LNe) method is an explicit time-integration
-% scheme developed as an extension of the Constant Neighbour (CNe)
-% approach originally introduced by Endre Kovács in 2020 for the
-% heat conduction equation.
+% The Constant Predictor-Corrector (CpC) method is derived from the
+% Constant Neighbour (CNe) method.
 %
-% The method was later further developed and optimized by Kovács and
-% his team for nonlinear diffusion and diffusion-reaction systems,
-% including Nagumo-type equations [1].
+% The method has two CNe-type stages:
+%   - Half-step prediction
+%   - Full-step correction using the predicted neighbour values
 %
+% For full reference details, see Section 999 (References) in SystemSetUp.m script.
+
 %%% End of Section 0
+
 %% ⚙️ Section 1: Initialization
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -63,26 +65,41 @@ disp(['Start ' scriptName])
 %  Variable Assignment and Preallocation
 %******************************************************************
 
+%========================================================
+% Simulation Time Setup
+%========================================================
+
 Tsim = tfin - t0;                 % Total simulation time interval
+Mh = 17;
 
-dt_values        = zeros(Mh,1);          % Time-step sizes
-MaxError         = zeros(Mh,1);          % Maximum error at final time
-RelativeMaxError = zeros(Mh,1);          % Relative Maximum error at final time
-RunTime          = zeros(Mh,1);          % Runtime for each refinement
+%========================================================
+% 📊 Memory Allocation
+%========================================================
 
-U  = zeros(N,1);                  % Solution vector
+dt_values         = zeros(Mh,1);  % Time-step sizes
+MaxError          = zeros(Mh,1);  % Maximum error at final time
+RelativeMaxError  = zeros(Mh,1);  % Relative Maximum error at final time
+RunTime           = zeros(Mh,1);  % Runtime for each refinement
+
+U       = zeros(N,1);             % Solution vector
+U_Temp  = zeros(N,1);             % Half-step predicted solution
+U_Diff  = zeros(N,1);             % Diffusion-updated solution
 
 %%% End of Section 1
-%% Section 2: Linear Neighbour (LNe) Scheme
+%% Section 2: Constant Predictor-Corrector (CpC) Scheme
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-for ih = 1:Mh
+%******************************************************************
+% 🔄 Loop over time-step refinements
+%******************************************************************
+
+for ih = 1:1:Mh
 
     %========================================================
     % ⏱️ Time-step Definition
     %========================================================
 
-    dt = Tsim / (2^(ih - 1));
+    dt = Tsim / (2^(ih - 1));     % Current time-step size
     dt_values(ih,1) = dt;
 
     fprintf('⏳ %s Scheme: Time step iteration %d out of %d\n', scriptName, ih, Mh);
@@ -97,16 +114,21 @@ for ih = 1:Mh
     % 📲 Call ParametersCalculator
     %========================================================
 
-    [b, ee, emid, ee1, emid1] = ParametersCalculator(M1, N, dt);
+    [b,  ee,  ee1 ] = ParametersCalculator(M1, N, dt);
+    [bh, eeh, ee1h] = ParametersCalculator(M1, N, dt/2);
 
     %========================================================
     % 🔧 Initialization for Time Integration
     %========================================================
 
-    time = 0;
-    U    = U0;
+    time = 0;                     % Physical time
+    U    = U0;                    % Initial condition
 
-    tic
+    %========================================================
+    % ▶️ Time Integration Using CpC Scheme
+    %========================================================
+
+    tic   % Start timer
 
     while (time < Tsim)
 
@@ -116,23 +138,29 @@ for ih = 1:Mh
 
         if (Tsim - time) <= dt
             dt = min(dt, Tsim - time);
-            [b, ee, emid, ee1, emid1] = ParametersCalculator(M1, N, dt);
+
+            [b,  ee,  ee1 ] = ParametersCalculator(M1, N, dt);
+            [bh, eeh, ee1h] = ParametersCalculator(M1, N, dt/2);
         end
 
         % ----------------------------------------------------
-        % 📲 Stage 1: Constant Neighbour Predictor (half step)
+        % 📲 Stage 1: Half-step CNe prediction
         % ----------------------------------------------------
 
-        [U_Temp, a0] = ConstantNeighbourCalculator(U, Nx, Nz, ...
-            emid, emid1, b, Neb1, Neb2, Neb3, Neb4);
-
-        U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, time + dt/2, x0, Beta, Gamma, Delta);
+        U_Temp = ConstantNeighbourCalculator(U, Nx, Nz, ...
+            eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
 
         % ----------------------------------------------------
-        % 📲 Stage 2: Constant Neighbour Correction (full step)
+        % 🔒 Boundary Condition Update at Half Time Step
         % ----------------------------------------------------
 
-        U_Temp = ConstantNeighbourCalculator(U, U_Temp, Nx, Nz, ...
+        U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, ...
+            time + dt/2, x0, Beta, Gamma, Delta);
+
+        % ----------------------------------------------------
+        % 📲 Stage 2: Full-step CpC correction
+        % ----------------------------------------------------
+        U = ConstantNeighbourCalculator(U, U_Temp, Nx, Nz, ...
             ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
 
         % ----------------------------------------------------
@@ -141,29 +169,26 @@ for ih = 1:Mh
         % ----------------------------------------------------
 
         U = 1 ./ ( ...
-            1 + exp( Delta * ( Gamma - U_Temp.^Delta ) * Beta * dt ) ...
-            .* ( U_Temp.^(-Delta) - 1 ) ...
+            1 + exp( Delta * ( Gamma - U.^Delta ) * Beta * dt ) ...
+            .* ( U.^(-Delta) - 1 ) ...
             ).^(1/Delta);
-        
+
         time = time + dt;
 
         % ----------------------------------------------------
         % 🔒 Dirichlet Boundary Condition Update
         % ----------------------------------------------------
 
-        U = ApplyBoundaryConditions(U, Border, Node, time, x0, Beta, Gamma, Delta);
+        U = ApplyBoundaryConditions(U, Border, Node, ...
+            time, x0, Beta, Gamma, Delta);
 
     end
 
-    RunTime(ih)  = toc;
-    MaxError(ih) = max(abs(U - BenchMarkSolution));
+    RunTime(ih)          = toc;
+    MaxError(ih)         = max(abs(U - BenchMarkSolution));
     RelativeMaxError(ih) = MaxError(ih) / max(abs(BenchMarkSolution));
 
 end
-
-%%% End of Section 2
-%% Section 3: Output and Visualization
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %******************************************************************
 % 💾 Save Results
@@ -183,5 +208,3 @@ ylabel('Maximum Error ||U - U_{ref}||_\infty')
 set(gca,'XScale','log')
 set(gca,'YScale','log')
 grid on
-
-%%% End of Section 3

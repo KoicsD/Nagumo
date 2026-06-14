@@ -15,6 +15,10 @@
 % only the linear diffusion part of the PDE, as formulated in
 % Eq. (4) in [3].
 %
+% This function also supports the Constant Predictor-Corrector (CpC)
+% scheme by allowing the center vector and neighbour vector to be
+% different.
+%
 %%% End of Section 0
 %% Section 1: The Arguments
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -22,24 +26,36 @@
 % 📥 Input Arguments
 %******************************************************************
 % This function is designed to support multiple solver scripts
-% (such as CNe, LNe, CLQ, etc.)
+% (such as CNe, LNe, CLQ, CpC, etc.)
 %
-% Inputs
-%   Nx, Nz   : Number of nodes in the x and z directions, respectively.
-%
-%   Neb1 : Vector of Left neighbor indices for each node
-%   Neb2 : Vector of Right neighbor indices for each node
-%   Neb3 : Vector of neighbor indices for each node
-%   Neb4 : Vector of neighbor indices for each node
+% Inputs for standard CNe mode:
 %
 %   U    : State vector of the unknown variable at the current
 %          simulation time t.
 %
-%   ee   : Exponential decay factor at each node for a full time step.
+%   Nx, Nz   : Number of nodes in the x and z directions, respectively.
+%
+%   ee   : Exponential decay factor at each node for one time step.
 %
 %   ee1  : Complement to ee — that is: ee1(i) = 1 - exp(-b(i) * dt)
 %
 %   b    : Decay rate vector (1/s)
+%
+%   Neb1 : Vector of Left neighbor coefficients for each node
+%   Neb2 : Vector of Right neighbor coefficients for each node
+%   Neb3 : Vector of Upper neighbor coefficients for each node
+%   Neb4 : Vector of Lower neighbor coefficients for each node
+%
+% Inputs for CpC mode:
+%
+%   Ucenter   : State vector used in the center contribution
+%
+%   Uneighbor : State vector used in the neighbour contribution
+%
+% In this case, the function is called as:
+%
+%   ConstantNeighbourCalculator(Ucenter, Uneighbor, Nx, Nz, ...
+%       ee, ee1, b, Neb1, Neb2, Neb3, Neb4)
 %
 %******************************************************************
 % 📤 Output Arguments
@@ -72,46 +88,53 @@ if nargout > 2
 end
 
 %******************************************************************
+% ✅ Input Number Check
+%******************************************************************
+
+if nargin ~= 10 && nargin ~= 11
+    error('ConstantNeighbourCalculator requires either 10 inputs for CNe mode or 11 inputs for CpC mode.');
+end
+
+%******************************************************************
 % 📥 Input Assignment
 %******************************************************************
 
-switch nargin
-    case 10
-        U     = varargin{1};
-        U_neb = U;
-        Nx    = varargin{2};
-        Nz    = varargin{3};
-        ee    = varargin{4};
-        ee1   = varargin{5};
-        b     = varargin{6};
-        Neb1  = varargin{7};
-        Neb2  = varargin{8};
-        Neb3  = varargin{9};
-        Neb4  = varargin{10};
+if nargin == 10
 
-    case 11  % for CpC stages
-        U     = varargin{1};
-        U_neb = varargin{2};  % different input to get neighbour effect from
-        Nx    = varargin{3};
-        Nz    = varargin{4};
-        ee    = varargin{5};
-        ee1   = varargin{6};
-        b     = varargin{7};
-        Neb1  = varargin{8};
-        Neb2  = varargin{9};
-        Neb3  = varargin{10};
-        Neb4  = varargin{11};
+    Ucenter   = varargin{1};
+    Uneighbor = varargin{1};
+    Nx        = varargin{2};
+    Nz        = varargin{3};
+    ee        = varargin{4};
+    ee1       = varargin{5};
+    b         = varargin{6};
+    Neb1      = varargin{7};
+    Neb2      = varargin{8};
+    Neb3      = varargin{9};
+    Neb4      = varargin{10};
 
-    otherwise
-        error('Invalid number of arguments, expected 10 or 11, got %d', nargin)
+elseif nargin == 11
+
+    Ucenter   = varargin{1};
+    Uneighbor = varargin{2};
+    Nx        = varargin{3};
+    Nz        = varargin{4};
+    ee        = varargin{5};
+    ee1       = varargin{6};
+    b         = varargin{7};
+    Neb1      = varargin{8};
+    Neb2      = varargin{9};
+    Neb3      = varargin{10};
+    Neb4      = varargin{11};
+
 end
 
 %******************************************************************
 % 📊 Pre-Allocation
 %******************************************************************
 
-N   = Nx * Nz;
-a0  = zeros(N,1);
+N      = Nx * Nz;
+a0     = zeros(N,1);
 U_Temp = zeros(N,1);
 
 %******************************************************************
@@ -122,26 +145,25 @@ for i = 1:N
 
     rx = rem(i, Nx);
 
-    if (rx > 1 || rx < 1)
-        a0(i) = a0(i) + Neb1(i) * U_neb(i - 1);  % Left
+    if rx ~= 1
+        a0(i) = a0(i) + Neb1(i) * Uneighbor(i - 1);  % Left
     end
 
-    if (rx > 0)
-        a0(i) = a0(i) + Neb2(i) * U_neb(i + 1);  % Right
+    if rx ~= 0
+        a0(i) = a0(i) + Neb2(i) * Uneighbor(i + 1);  % Right
     end
 
-    if (i > Nx)
-        a0(i) = a0(i) + Neb3(i) * U_neb(i - Nx); % Upper
+    if i > Nx
+        a0(i) = a0(i) + Neb3(i) * Uneighbor(i - Nx); % Upper
     end
 
-    if (i <= Nx * (Nz - 1))
-        a0(i) = a0(i) + Neb4(i) * U_neb(i + Nx); % Lower
+    if i <= Nx * (Nz - 1)
+        a0(i) = a0(i) + Neb4(i) * Uneighbor(i + Nx); % Lower
     end
 
-    U_Temp(i) = U(i) * ee(i) + (a0(i) / b(i)) * ee1(i);
+    U_Temp(i) = Ucenter(i) * ee(i) + (a0(i) / b(i)) * ee1(i);
 
 end
-
 
 %******************************************************************
 % 📤 Output Assignment
