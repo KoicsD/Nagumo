@@ -33,14 +33,17 @@ end
 %% Classify Detected Files
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-schemeFamilies = {'CNe', 'LNe', 'CLQ', 'CLQ2', 'CLQ3', 'Other'};
+schemeFamilies = {'CNe', 'LNe', 'CLQ', 'CLQ2', 'CLQ3', 'CpC', 'OEHopscotch', 'LeapfrogHopscotch', 'Other'};
 
-familyFiles.CNe   = {};
-familyFiles.LNe   = {};
-familyFiles.CLQ   = {};
-familyFiles.CLQ2  = {};
-familyFiles.CLQ3  = {};
-familyFiles.Other = {};
+familyFiles.CNe               = {};
+familyFiles.LNe               = {};
+familyFiles.CLQ               = {};
+familyFiles.CLQ2              = {};
+familyFiles.CLQ3              = {};
+familyFiles.CpC               = {};
+familyFiles.OEHopscotch       = {};
+familyFiles.LeapfrogHopscotch = {};
+familyFiles.Other             = {};
 
 for k = 1:numel(fileNames)
 
@@ -272,12 +275,15 @@ figure(figNumber);
 clf;
 hold on;
 
-categoryCounter.CNe   = 0;
-categoryCounter.LNe   = 0;
-categoryCounter.CLQ   = 0;
-categoryCounter.CLQ2  = 0;
-categoryCounter.CLQ3  = 0;
-categoryCounter.Other = 0;
+categoryCounter.CNe               = 0;
+categoryCounter.LNe               = 0;
+categoryCounter.CLQ               = 0;
+categoryCounter.CLQ2              = 0;
+categoryCounter.CLQ3              = 0;
+categoryCounter.CpC               = 0;
+categoryCounter.OEHopscotch       = 0;
+categoryCounter.LeapfrogHopscotch = 0;
+categoryCounter.Other             = 0;
 
 plottedMethods = 0;
 
@@ -380,6 +386,12 @@ elseif startsWith(fname, 'LNe')
     family = 'LNe';
 elseif startsWith(fname, 'CNe')
     family = 'CNe';
+elseif startsWith(fname, 'CpC')
+    family = 'CpC';
+elseif startsWith(fname, 'Hopscotch')
+    family = 'OEHopscotch';
+elseif startsWith(fname, 'LH')
+    family = 'LeapfrogHopscotch';
 else
     family = 'Other';
 end
