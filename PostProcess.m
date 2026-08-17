@@ -33,7 +33,7 @@ end
 %% Classify Detected Files
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-schemeFamilies = {'CNe', 'LNe', 'CLQ', 'CLQ2', 'CLQ3', 'CpC', 'OEHopscotch', 'LeapfrogHopscotch', 'Other'};
+schemeFamilies = {'CNe', 'LNe', 'CLQ', 'CLQ2', 'CLQ3', 'CpC', 'OEHopscotch', 'LeapfrogHopscotch', 'UPFD', 'Other'};
 
 familyFiles.CNe               = {};
 familyFiles.LNe               = {};
@@ -43,6 +43,7 @@ familyFiles.CLQ3              = {};
 familyFiles.CpC               = {};
 familyFiles.OEHopscotch       = {};
 familyFiles.LeapfrogHopscotch = {};
+familyFiles.UPFD              = {};
 familyFiles.Other             = {};
 
 for k = 1:numel(fileNames)
@@ -283,6 +284,7 @@ categoryCounter.CLQ3              = 0;
 categoryCounter.CpC               = 0;
 categoryCounter.OEHopscotch       = 0;
 categoryCounter.LeapfrogHopscotch = 0;
+categoryCounter.UPFD              = 0;
 categoryCounter.Other             = 0;
 
 plottedMethods = 0;
@@ -392,6 +394,8 @@ elseif startsWith(fname, 'Hopscotch')
     family = 'OEHopscotch';
 elseif startsWith(fname, 'LH')
     family = 'LeapfrogHopscotch';
+elseif startsWith(fname, 'UPFD')
+    family = 'UPFD';
 else
     family = 'Other';
 end
