@@ -399,9 +399,13 @@ for k = 1:numel(solverScripts)
 
     if exist([scriptNameToRun '.m'], 'file')
 
-        fprintf('\n▶️ Running: %s\n', scriptNameToRun);
-        safeRunScript(scriptNameToRun);  % let's nest invocation to an inner scope
-        fprintf('✅ Finished: %s\n', scriptNameToRun);
+        try
+            fprintf('\n▶️ Running: %s\n', scriptNameToRun);
+            safeRunScript(scriptNameToRun);  % let's nest invocation to an inner scope
+            fprintf('✅ Finished: %s\n', scriptNameToRun);
+        catch ME
+            warning("Error while running %s.m: %s", scriptNameToRun, ME.getReport())
+        end
 
     else
 

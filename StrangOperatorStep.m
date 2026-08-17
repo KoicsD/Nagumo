@@ -107,7 +107,7 @@ switch caller_name
     %========================================================
     % ▶️ Case 1: Strang-based schemes using closed-form exponential formula
     %========================================================
-    case {'CNeNewStrang', 'CpcNewStrang', 'LNeNewStrang', 'CLQNewStrang', 'CLQ2NewStrang', 'CLQ3NewStrang', ...
+    case {'CNeNewStrang', 'CpCNewStrang', 'LNeNewStrang', 'CLQNewStrang', 'CLQ2NewStrang', 'CLQ3NewStrang', ...
           'HopscotchCNeCNeNewStrang', 'LHCNeCNeNewStrang', 'UPFDNewStrang'}
 
         % ----------------------------------------------------
