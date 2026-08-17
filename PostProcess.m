@@ -33,25 +33,20 @@ end
 %% Classify Detected Files
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-schemeFamilies = {'CNe', 'LNe', 'CLQ', 'CLQ2', 'CLQ3', 'CpC', 'OEHopscotch', 'LeapfrogHopscotch', 'UPFD', 'Other'};
+nonLinTreatments = {'Old', 'OldStrang', 'New', 'NewStrang', 'Other'};
 
-familyFiles.CNe               = {};
-familyFiles.LNe               = {};
-familyFiles.CLQ               = {};
-familyFiles.CLQ2              = {};
-familyFiles.CLQ3              = {};
-familyFiles.CpC               = {};
-familyFiles.OEHopscotch       = {};
-familyFiles.LeapfrogHopscotch = {};
-familyFiles.UPFD              = {};
-familyFiles.Other             = {};
+treatmentFiles.Old         = {};
+treatmentFiles.OldStrang   = {};
+treatmentFiles.New         = {};
+treatmentFiles.NewStrang   = {};
+treatmentFiles.Other       = {};
 
 for k = 1:numel(fileNames)
 
     fname = fileNames{k};
-    family = DetectFamily(fname);
+    treatment = DetectTreatment(fname);
 
-    familyFiles.(family){end+1} = fname;
+    treatmentFiles.(treatment){end+1} = fname;
 
 end
 
@@ -59,26 +54,26 @@ disp(' ')
 disp('📂 Detected result files grouped by scheme family:')
 disp('--------------------------------------------------')
 
-Family = {};
+Treatment = {};
 NumberOfFiles = [];
 DetectedFiles = {};
 
-for k = 1:numel(schemeFamilies)
+for k = 1:numel(nonLinTreatments)
 
-    family = schemeFamilies{k};
-    files  = familyFiles.(family);
+    treatment = nonLinTreatments{k};
+    files  = treatmentFiles.(treatment);
 
     if isempty(files)
         continue;
     end
 
-    Family{end+1,1}        = family;
+    Treatment{end+1,1}        = treatment;
     NumberOfFiles(end+1,1) = numel(files);
     DetectedFiles{end+1,1} = strjoin(files, ', ');
 
 end
 
-disp(table(Family, NumberOfFiles, DetectedFiles))
+disp(table(Treatment, NumberOfFiles, DetectedFiles))
 
 %% Load Data
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -114,7 +109,7 @@ for k = 1:numel(fileNames)
 
         else
 
-            fileFamily = DetectFamily(fname);
+            fileFamily = DetectTreatment(fname);
 
             MissingRelativeError{end+1,1} = fileFamily;
             MissingRelativeError{end,2}   = fname;
@@ -215,18 +210,18 @@ PlotAllMethods(fileNames, MaxError_all, dt_all, ...
 
 figureCounter = 2;
 
-for f = 1:numel(schemeFamilies)
+for f = 1:numel(nonLinTreatments)
 
-    family = schemeFamilies{f};
+    treatment = nonLinTreatments{f};
 
-    if isempty(familyFiles.(family))
+    if isempty(treatmentFiles.(treatment))
         continue;
     end
 
-    PlotFamilyMethods(family, familyFiles.(family), MaxError_all, dt_all, ...
+    PlotMethodsWithTreatment(treatment, treatmentFiles.(treatment), MaxError_all, dt_all, ...
         symbolSets, colorSets, defaultMarkers, defaultColors, lineStyleList, ...
         'Maximum Error ||U - U_{ref}||_\infty', ...
-        ['Absolute Error vs. Time Step Size — ' family ' Family'], ...
+        ['Absolute Error vs. Time Step Size — ' treatment ' Treatment'], ...
         figureCounter);
 
     figureCounter = figureCounter + 1;
@@ -247,18 +242,18 @@ figureCounter = figureCounter + 1;
 %% Section 6: Relative Error — Each Family
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-for f = 1:numel(schemeFamilies)
+for f = 1:numel(nonLinTreatments)
 
-    family = schemeFamilies{f};
+    treatment = nonLinTreatments{f};
 
-    if isempty(familyFiles.(family))
+    if isempty(treatmentFiles.(treatment))
         continue;
     end
 
-    PlotFamilyMethods(family, familyFiles.(family), RelativeMaxError_all, dt_all, ...
+    PlotMethodsWithTreatment(treatment, treatmentFiles.(treatment), RelativeMaxError_all, dt_all, ...
         symbolSets, colorSets, defaultMarkers, defaultColors, lineStyleList, ...
         'Relative Maximum Error', ...
-        ['Relative Error vs. Time Step Size — ' family ' Family'], ...
+        ['Relative Error vs. Time Step Size — ' treatment ' Treatment'], ...
         figureCounter);
 
     figureCounter = figureCounter + 1;
@@ -276,16 +271,11 @@ figure(figNumber);
 clf;
 hold on;
 
-categoryCounter.CNe               = 0;
-categoryCounter.LNe               = 0;
-categoryCounter.CLQ               = 0;
-categoryCounter.CLQ2              = 0;
-categoryCounter.CLQ3              = 0;
-categoryCounter.CpC               = 0;
-categoryCounter.OEHopscotch       = 0;
-categoryCounter.LeapfrogHopscotch = 0;
-categoryCounter.UPFD              = 0;
-categoryCounter.Other             = 0;
+categoryCounter.Old         = 0;
+categoryCounter.OldStrang   = 0;
+categoryCounter.New         = 0;
+categoryCounter.NewStrang   = 0;
+categoryCounter.Other       = 0;
 
 plottedMethods = 0;
 
@@ -304,7 +294,7 @@ for k = 1:numel(fileNames)
         continue;
     end
 
-    category = DetectFamily(fname);
+    category = DetectTreatment(fname);
 
     categoryCounter.(category) = categoryCounter.(category) + 1;
     idx = categoryCounter.(category);
@@ -330,7 +320,7 @@ hold off;
 
 end
 
-function PlotFamilyMethods(family, files, ErrorStruct, dt_all, ...
+function PlotMethodsWithTreatment(treatment, files, ErrorStruct, dt_all, ...
     symbolSets, colorSets, defaultMarkers, defaultColors, lineStyleList, ...
     yLabelText, titleText, figNumber)
 
@@ -338,7 +328,7 @@ figure(figNumber);
 clf;
 hold on;
 
-plottedFamilyMethods = 0;
+plottedMethods = 0;
 
 for k = 1:numel(files)
 
@@ -355,7 +345,7 @@ for k = 1:numel(files)
         continue;
     end
 
-    [marker, color, lineStyle] = GetPlotStyle(family, k, ...
+    [marker, color, lineStyle] = GetPlotStyle(treatment, k, ...
         symbolSets, colorSets, defaultMarkers, defaultColors, lineStyleList);
 
     plot(x, y, ...
@@ -366,38 +356,28 @@ for k = 1:numel(files)
         'MarkerSize', 8, ...
         'DisplayName', fname);
 
-    plottedFamilyMethods = plottedFamilyMethods + 1;
+    plottedMethods = plottedMethods + 1;
 
 end
 
-FormatFigure(yLabelText, titleText, plottedFamilyMethods);
+FormatFigure(yLabelText, titleText, plottedMethods);
 
 hold off;
 
 end
 
-function family = DetectFamily(fname)
+function treatment = DetectTreatment(fname)
 
-if startsWith(fname, 'CLQ3')
-    family = 'CLQ3';
-elseif startsWith(fname, 'CLQ2')
-    family = 'CLQ2';
-elseif startsWith(fname, 'CLQ')
-    family = 'CLQ';
-elseif startsWith(fname, 'LNe')
-    family = 'LNe';
-elseif startsWith(fname, 'CNe')
-    family = 'CNe';
-elseif startsWith(fname, 'CpC')
-    family = 'CpC';
-elseif startsWith(fname, 'Hopscotch')
-    family = 'OEHopscotch';
-elseif startsWith(fname, 'LH')
-    family = 'LeapfrogHopscotch';
-elseif startsWith(fname, 'UPFD')
-    family = 'UPFD';
+if endsWith(fname, 'Old')
+    treatment = 'Old';
+elseif endsWith(fname, 'OldStrang')
+    treatment = 'OldStrang';
+elseif endsWith(fname, 'New')
+    treatment = 'New';
+elseif endsWith(fname, 'NewStrang')
+    treatment = 'NewStrang';
 else
-    family = 'Other';
+    treatment = 'Other';
 end
 
 end
