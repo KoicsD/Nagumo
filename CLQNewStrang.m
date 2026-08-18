@@ -70,7 +70,6 @@ disp(['Start ' scriptName])
 %******************************************************************
 
 Tsim = tfin - t0;                 % Total simulation time interval
-Mh   = 18;                        % Number of time-step refinements
 
 dt_values        = zeros(Mh,1);          % Time-step sizes
 MaxError         = zeros(Mh,1);          % Maximum error at final time

@@ -20,7 +20,6 @@ load myFile
 disp('Start Hopscotch CNe-CNe Method')
 
 Tsim = tfin - t0;
-Mh   = 18;
 
 dt_values = zeros(Mh,1);
 MaxError  = zeros(Mh,1);

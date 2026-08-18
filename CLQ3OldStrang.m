@@ -68,7 +68,7 @@ RunTime   = zeros(Mh,1);
 
 U = zeros(N,1);
 
-Mh= 14;
+Mh= Mh - 4;
 
 %%% End of Section 1
 
