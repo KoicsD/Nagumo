@@ -10,8 +10,9 @@
 %% ⚙️ Section 1: Initialization
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-clear;
-clc;
+if numel(dbstack) <= 1
+    clc;
+end
 close all;
 
 load DataForNumericalMethods

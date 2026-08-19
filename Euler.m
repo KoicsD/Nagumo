@@ -11,8 +11,9 @@
 %%%                        Import Data                          %%%
 %******************************************************************
 
-clear;
-clc;
+if numel(dbstack) <= 1
+    clc;
+end
 close all;
 
 disp('Start Eluer')
