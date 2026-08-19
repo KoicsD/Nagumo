@@ -127,7 +127,7 @@ switch caller_name
     %========================================================
     % ▶️ Case 2: Strang-based schemes using rational formula
     %========================================================
-    case {'CNeOldStrang',  'CpcOldStrang', 'LNeOldStrang', 'CLQOldStrang', 'CLQ2OldStrang', 'CLQ3OldStrang'...
+    case {'CNeOldStrang',  'CpCOldStrang', 'LNeOldStrang', 'CLQOldStrang', 'CLQ2OldStrang', 'CLQ3OldStrang'...
            'HopscotchCNeCNeOldStrang', 'LHCNeCNeOldStrang', 'UPFDOldStrang' }
 
         % ----------------------------------------------------
