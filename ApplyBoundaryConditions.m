@@ -21,7 +21,7 @@ function U = ApplyBoundaryConditions(U, Border, Node, time, x0, Beta, Gamma, Del
     Sigma = (Kappa * Delta) / (4 * (1 + Delta));
     v     = ((1 + Delta - Gamma) * Kappa) / (2 * (1 + Delta));
 
-    borderNodes = [Border.Left; Border.Right; Border.Corners];
+    borderNodes = [Border.Left; Border.Right; Border.Lower; Border.Upper; Border.Corners];
 
     for k = 1:length(borderNodes)
         i   = borderNodes(k);
