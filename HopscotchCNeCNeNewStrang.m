@@ -184,6 +184,13 @@ for ih = 1:1:Mh
         U_Temp = StrangOperatorStep(U, Beta, Gamma, Delta, dt);
 
         % ----------------------------------------------------
+        % Boundary condition update before diffusion-steps
+        % ----------------------------------------------------
+
+        U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, ...
+            time + dt/2, x0, Beta, Gamma, Delta);
+
+        % ----------------------------------------------------
         % 2) Diffusion term: full-step using Hopscotch CNe-CNe
         % ----------------------------------------------------
         % Stage A: CNe update for first checkerboard group
@@ -195,6 +202,13 @@ for ih = 1:1:Mh
         U_Temp(first_nodes) = U_stageA(first_nodes);
 
         % ----------------------------------------------------
+        % Boundary condition update between checkboar group handling
+        % ----------------------------------------------------
+
+        U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, ...
+            time + dt, x0, Beta, Gamma, Delta);
+
+        % ----------------------------------------------------
         % Stage B: CNe update for second checkerboard group
         % ----------------------------------------------------
 
@@ -204,11 +218,11 @@ for ih = 1:1:Mh
         U_Temp(second_nodes) = U_stageB(second_nodes);
 
         % ----------------------------------------------------
-        % Boundary condition update after diffusion step
+        % Boundary condition update after diffusion step     -- Do we really need this?
         % ----------------------------------------------------
 
-        U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, ...
-            time + dt, x0, Beta, Gamma, Delta);
+%         U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, ...
+%             time + dt, x0, Beta, Gamma, Delta);
 
         % ----------------------------------------------------
         % 3) Nonlinear term: Second Strang operator half-step

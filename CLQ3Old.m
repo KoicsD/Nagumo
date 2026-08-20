@@ -120,6 +120,7 @@ for ih = 1:Mh
         [U_Temp, Umid] = LinearNeighbourCalculator('intermediateStage', U_Temp, U, a0, Nx, Nz, ...
             ee, ee1, emid, emid1, b, dt, Neb1, Neb2, Neb3, Neb4);
 
+        Umid = ApplyBoundaryConditions(Umid, Border, Node, time + dt/2, x0, Beta, Gamma, Delta);
         U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, time + dt, x0, Beta, Gamma, Delta);
 
         % ----------------------------------------------------
@@ -129,6 +130,7 @@ for ih = 1:Mh
         [U_Temp, Umid] = QuadraticNeighbourCalculator('intermediateStage', Umid, U_Temp, U, a0, Nx, Nz, ...
             ee, ee1, emid, emid1, b, dt, Neb1, Neb2, Neb3, Neb4);
 
+        Umid = ApplyBoundaryConditions(Umid, Border, Node, time + dt/2, x0, Beta, Gamma, Delta);
         U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, time + dt, x0, Beta, Gamma, Delta);
 
         % ----------------------------------------------------
@@ -138,6 +140,7 @@ for ih = 1:Mh
         [U_Temp, Umid] = QuadraticNeighbourCalculator('intermediateStage', Umid, U_Temp, U, a0, Nx, Nz, ...
             ee, ee1, emid, emid1, b, dt, Neb1, Neb2, Neb3, Neb4);
 
+        Umid = ApplyBoundaryConditions(Umid, Border, Node, time + dt/2, x0, Beta, Gamma, Delta);
         U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, time + dt, x0, Beta, Gamma, Delta);
 
         % ----------------------------------------------------

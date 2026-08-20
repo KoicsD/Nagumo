@@ -188,7 +188,11 @@ for ih = 1:1:Mh
 
         U(first_nodes) = U_stageA(first_nodes);
 
-         U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, time + dt, x0, Beta, Gamma, Delta);
+        % ----------------------------------------------------
+        % Boundary condition update between checkboard group handling
+        % ----------------------------------------------------
+
+        U = ApplyBoundaryConditions(U, Border, Node, time + dt, x0, Beta, Gamma, Delta);
 
         % ----------------------------------------------------
         % Stage B: CNe update for second checkerboard group
@@ -211,7 +215,7 @@ for ih = 1:1:Mh
         time = time + dt;
 
         % ----------------------------------------------------
-        % 🔒 Dirichlet Boundary Condition Update
+        % Enforce boundary values at new time level
         % ----------------------------------------------------
 
         U = ApplyBoundaryConditions(U, Border, Node, ...
