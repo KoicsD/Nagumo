@@ -54,8 +54,8 @@ delete(findall(0, 'Type', 'figure'));
 % Domain Geometry and Grid Resolution
 %========================================================
 
-Lx = 1;                  % Length of the domain in x-direction
-Lz = 1;                  % Length of the domain in z-direction
+Lx = 0.4;                  % Length of the domain in x-direction
+Lz = 0.4;                  % Length of the domain in z-direction
 Nx = 101;                % Number of grid points along x
 Nz = 101;                % Number of grid points along z
 N  = Nx * Nz;            % Total number of grid points (nodes)
@@ -69,7 +69,7 @@ x0 = 0.5;                % Initial location of the wave front or peak
 %========================================================
 
 t0   = 0;                % Initial simulation time
-tfin = 0.03;              % Final simulation time
+tfin = 0.01;              % Final simulation time
 Mh   = 18;               % Number of time-step refinements (for loop control)
 
 %========================================================
@@ -77,8 +77,8 @@ Mh   = 18;               % Number of time-step refinements (for loop control)
 %========================================================
 
 Beta  = 1;
-Gamma = 1.00;
-Delta = 2;
+Gamma = 0.1;
+Delta = 0.6;
 
 %******************************************************************
 % 🧱 Material Property Selection
@@ -135,7 +135,7 @@ disp('✅ Mesh generated successfully.')
 %******************************************************************
 
 %========================================================
-% Set Initial Condition
+% Set Initial Conditiona
 %========================================================
 %
 % InitializeConditions sets the starting state of the system (U at t0).
