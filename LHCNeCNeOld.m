@@ -12,7 +12,8 @@
 %                     TUM School of Life Sciences,                 %%%
 %                     BioPAT and Digitalization Group              %%%
 %******************************************************************
-%%%              LeapFrog-Hopscotch Scheme                         %%%
+%%%                 Shifted-Hopscotch Scheme                       %%%
+%%%                 (!!!Filename is lying!!!)                      %%%
 %%%                    CNe / CNe Version                           %%%
 %******************************************************************
 % DESCRIPTION:
@@ -194,6 +195,7 @@ for ih = 1:1:Mh
 
         %====================================================
         % Stage 1: Quarter-step CNe update for first set
+        %             with boundary condition update
         %====================================================
 
         U_half = ConstantNeighbourCalculator(U, Nx, Nz, ...
@@ -201,8 +203,12 @@ for ih = 1:1:Mh
 
         U(first_set) = U_half(first_set);
 
+        U = ApplyBoundaryConditions(U, Border, Node, ...
+            time+0.25*dt, x0, Beta, Gamma, Delta);
+
         %====================================================
         % Stage 2: Half-step CNe update for second set
+        %             with boundary condition update
         %====================================================
 
         U_full = ConstantNeighbourCalculator(U, Nx, Nz, ...
@@ -210,8 +216,12 @@ for ih = 1:1:Mh
 
         U(second_set) = U_full(second_set);
 
+        U = ApplyBoundaryConditions(U, Border, Node, ...
+            time+0.5*dt, x0, Beta, Gamma, Delta);
+
         %====================================================
         % Stage 3: Half-step CNe update for first set
+        %             with boundary condition update
         %====================================================
 
         U_full = ConstantNeighbourCalculator(U, Nx, Nz, ...
@@ -219,14 +229,21 @@ for ih = 1:1:Mh
 
         U(first_set) = U_full(first_set);
 
+        U = ApplyBoundaryConditions(U, Border, Node, ...
+            time+0.75*dt, x0, Beta, Gamma, Delta);
+
         %====================================================
         % Stage 4: Half-step CNe update for second set
+        %             with boundary condition update
         %====================================================
 
         U_full = ConstantNeighbourCalculator(U, Nx, Nz, ...
             eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
 
         U(second_set) = U_full(second_set);
+
+        U = ApplyBoundaryConditions(U, Border, Node, ...
+            time+dt, x0, Beta, Gamma, Delta);
 
         %====================================================
         % Stage 5: Quarter-step CNe closing update for first set
@@ -247,7 +264,7 @@ for ih = 1:1:Mh
         time = time + dt;
 
         % ----------------------------------------------------
-        % 🔒 Dirichlet Boundary Condition Update
+        % Enforce boundary values at new time level
         % ----------------------------------------------------
 
         U = ApplyBoundaryConditions(U, Border, Node, ...

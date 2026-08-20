@@ -1,7 +1,7 @@
 %% Section 0: General Information
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Authors : Endre Kovács & Mahmoud Saleh                           %%%
-% Date    : 02.02.2026                                             %%%
+% Date    : 19.08.2026                                             %%%
 % Contact : kendre01@gmail.com & mhmodsalh84@gmail.com             %%%
 %-----------------------------------------------------------------
 % Affiliation:                                                     %%%
@@ -12,7 +12,8 @@
 %                     TUM School of Life Sciences,                 %%%
 %                     BioPAT and Digitalization Group              %%%
 %******************************************************************
-%%%              LeapFrog-Hopscotch Scheme                         %%%
+%%%              Asymetric-Hopscotch Scheme                        %%%
+%%%               (!!!Filename is lying!!!)                        %%%
 %%%                    CNe / CNe Version                           %%%
 %******************************************************************
 % DESCRIPTION:
@@ -87,7 +88,6 @@ RelativeMaxError  = zeros(Mh,1);  % Relative Maximum error at final time
 RunTime           = zeros(Mh,1);  % Runtime for each refinement
 
 U        = zeros(N,1);            % Solution vector
-U_half   = zeros(N,1);            % Quarter-step solution
 U_full   = zeros(N,1);            % Half-step solution
 
 %%% End of Section 1
@@ -140,12 +140,10 @@ for ih = 1:1:Mh
     % 📲 Call ParametersCalculator
     %========================================================
 
-    dt_quarter = dt / 4;
     dt_half    = dt / 2;
 
-    [bq, eeq, ee1q] = ParametersCalculator(M1, N, dt_quarter);
-    [bh, eeh, ee1h] = ParametersCalculator(M1, N, dt_half);
-
+   [bh, eeh, ee1h] = ParametersCalculator(M1, N, dt_half);
+   [b, ee, ee1] = ParametersCalculator(M1, N, dt);
     %========================================================
     % 🔧 Initialization for Time Integration
     %========================================================
@@ -170,10 +168,8 @@ for ih = 1:1:Mh
 
             dt = min(dt, Tsim - time);
 
-            dt_quarter = dt / 4;
-            dt_half    = dt / 2;
+           dt_half    = dt / 2;
 
-            [bq, eeq, ee1q] = ParametersCalculator(M1, N, dt_quarter);
             [bh, eeh, ee1h] = ParametersCalculator(M1, N, dt_half);
 
         end
@@ -184,25 +180,12 @@ for ih = 1:1:Mh
         % Alternating LeapFrog-Hopscotch order
         % ----------------------------------------------------
 
-        if mod(global_step,2) == 1
             first_set  = even_nodes;
             second_set = odd_nodes;
-        else
-            first_set  = odd_nodes;
-            second_set = even_nodes;
-        end
-
+   
         %====================================================
-        % Stage 1: Quarter-step CNe update for first set
-        %====================================================
-
-        U_half = ConstantNeighbourCalculator(U, Nx, Nz, ...
-            eeq, ee1q, bq, Neb1, Neb2, Neb3, Neb4);
-
-        U(first_set) = U_half(first_set);
-
-        %====================================================
-        % Stage 2: Half-step CNe update for second set
+        % Stage 1: Half-step CNe update for second set
+        %             with boundary condition update
         %====================================================
 
         U_full = ConstantNeighbourCalculator(U, Nx, Nz, ...
@@ -210,32 +193,30 @@ for ih = 1:1:Mh
 
         U(second_set) = U_full(second_set);
 
+        U = ApplyBoundaryConditions(U, Border, Node, ...
+            time+dt/2, x0, Beta, Gamma, Delta);
+
         %====================================================
-        % Stage 3: Half-step CNe update for first set
+        % Stage 2: Half-step CNe update for first set
+        %             with boundary condition update
         %====================================================
 
         U_full = ConstantNeighbourCalculator(U, Nx, Nz, ...
-            eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
+            ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
 
         U(first_set) = U_full(first_set);
 
+        U = ApplyBoundaryConditions(U, Border, Node, ...
+            time+dt, x0, Beta, Gamma, Delta);
+
         %====================================================
-        % Stage 4: Half-step CNe update for second set
+        % Stage 3: Half-step CNe update for second set
         %====================================================
 
         U_full = ConstantNeighbourCalculator(U, Nx, Nz, ...
             eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
 
         U(second_set) = U_full(second_set);
-
-        %====================================================
-        % Stage 5: Quarter-step CNe closing update for first set
-        %====================================================
-
-        U_half = ConstantNeighbourCalculator(U, Nx, Nz, ...
-            eeq, ee1q, bq, Neb1, Neb2, Neb3, Neb4);
-
-        U(first_set) = U_half(first_set);
 
         % ----------------------------------------------------
         % Update solution with nonlinear reaction contribution
@@ -249,7 +230,7 @@ for ih = 1:1:Mh
         time = time + dt;
 
         % ----------------------------------------------------
-        % 🔒 Dirichlet Boundary Condition Update
+        % Enforce boundary values at new time level
         % ----------------------------------------------------
 
         U = ApplyBoundaryConditions(U, Border, Node, ...
