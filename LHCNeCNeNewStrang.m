@@ -12,8 +12,7 @@
 %                     TUM School of Life Sciences,                 %%%
 %                     BioPAT and Digitalization Group              %%%
 %******************************************************************
-%%%                 Shifted-Hopscotch Scheme?                      %%%
-%%%              (!!!Filename possibly lying!!!)                   %%%
+%%%                 Leapfrog-Hopscotch Scheme                      %%%
 %%%                    CNe / CNe Version                           %%%
 %%%                  with Strang Splitting                         %%%
 %******************************************************************
@@ -141,17 +140,16 @@ for ih = 1:1:Mh
     % 📲 Call ParametersCalculator
     %========================================================
 
-    dt_quarter = dt / 4;
     dt_half    = dt / 2;
 
-    [bq, eeq, ee1q] = ParametersCalculator(M1, N, dt_quarter);
+    [b, ee, ee1] = ParametersCalculator(M1, N, dt);
     [bh, eeh, ee1h] = ParametersCalculator(M1, N, dt_half);
 
     %========================================================
     % 🔧 Initialization for Time Integration
     %========================================================
 
-    time        = 0;              % Physical time
+    % time        = 0;              % Physical time
     global_step = 0;              % LeapFrog-Hopscotch step counter
     U           = U0;             % Initial condition
 
@@ -159,45 +157,17 @@ for ih = 1:1:Mh
     % ▶️ Time Integration Using LH CNe-CNe Strang Scheme
     %========================================================
 
+    first_set  = even_nodes;
+    second_set = odd_nodes;
+
     tic
 
-    while (time < Tsim)
-
-        % ----------------------------------------------------
-        % Adjust time-step to avoid exceeding final time
-        % ----------------------------------------------------
-
-        if (Tsim - time) <= dt
-
-            dt = min(dt, Tsim - time);
-
-            dt_quarter = dt / 4;
-            dt_half    = dt / 2;
-
-            [bq, eeq, ee1q] = ParametersCalculator(M1, N, dt_quarter);
-            [bh, eeh, ee1h] = ParametersCalculator(M1, N, dt_half);
-
-        end
-
-        global_step = global_step + 1;
-
-        % ----------------------------------------------------
-        % Alternating LeapFrog-Hopscotch order
-        % ----------------------------------------------------
-
-        if mod(global_step,2) == 1
-            first_set  = even_nodes;
-            second_set = odd_nodes;
-        else
-            first_set  = odd_nodes;
-            second_set = even_nodes;
-        end
 
         % ----------------------------------------------------
         % 1) Nonlinear term: First Strang operator half-step
         % ----------------------------------------------------
 
-        U_Temp = StrangOperatorStep(U, Beta, Gamma, Delta, dt);
+        U = StrangOperatorStep(U, Beta, Gamma, Delta, dt/2);
 
         % ----------------------------------------------------
         % 2) Diffusion term: full-step using LeapFrog-Hopscotch CNe-CNe
@@ -205,74 +175,54 @@ for ih = 1:1:Mh
         % Stage 1: Quarter-step CNe update for first set
         % ----------------------------------------------------
 
-        U_half = ConstantNeighbourCalculator(U_Temp, Nx, Nz, ...
-            eeq, ee1q, bq, Neb1, Neb2, Neb3, Neb4);
-
-        U_Temp(first_set) = U_half(first_set);
-
-        % ----------------------------------------------------
-        % Stage 2: Half-step CNe update for second set
-        % ----------------------------------------------------
-
-        U_full = ConstantNeighbourCalculator(U_Temp, Nx, Nz, ...
+        U_temp = ConstantNeighbourCalculator(U, Nx, Nz, ...
             eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
+        U(first_set) = U_temp(first_set);
 
-        U_Temp(second_set) = U_full(second_set);
+        U = StrangOperatorStep(U, Beta, Gamma, Delta, dt/2);
+        
+        U = ApplyBoundaryConditions(U, Border, Node, ...
+            t0 + dt/2, x0, Beta, Gamma, Delta);
 
-        % ----------------------------------------------------
-        % Stage 3: Half-step CNe update for first set
-        % ----------------------------------------------------
-
-        U_full = ConstantNeighbourCalculator(U_Temp, Nx, Nz, ...
-            eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
-
-        U_Temp(first_set) = U_full(first_set);
-
-        % ----------------------------------------------------
-        % Stage 4: Half-step CNe update for second set
-        % ----------------------------------------------------
-
-        U_full = ConstantNeighbourCalculator(U_Temp, Nx, Nz, ...
-            eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
-
-        U_Temp(second_set) = U_full(second_set);
-
-        % ----------------------------------------------------
-        % Stage 5: Quarter-step CNe closing update for first set
-        % ----------------------------------------------------
-
-        U_half = ConstantNeighbourCalculator(U_Temp, Nx, Nz, ...
-            eeq, ee1q, bq, Neb1, Neb2, Neb3, Neb4);
-
-        U_Temp(first_set) = U_half(first_set);
-
-        % ----------------------------------------------------
-        % Boundary condition update after diffusion step
-        % ----------------------------------------------------
-
-        U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, ...
-            time + dt, x0, Beta, Gamma, Delta);
-
-        % ----------------------------------------------------
-        % 3) Nonlinear term: Second Strang operator half-step
-        % ----------------------------------------------------
-
-        U = StrangOperatorStep(U_Temp, Beta, Gamma, Delta, dt);
-
-        % ----------------------------------------------------
-        % Advance physical time
-        % ----------------------------------------------------
-
-        time = time + dt;
-
-        % ----------------------------------------------------
-        % Enforce boundary values at new time level
-        % ----------------------------------------------------
+        U_temp = ConstantNeighbourCalculator(U, Nx, Nz, ...
+            ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
+        U(second_set) = U_temp(second_set);
 
         U = ApplyBoundaryConditions(U, Border, Node, ...
-            time, x0, Beta, Gamma, Delta);
+            t0 + dt, x0, Beta, Gamma, Delta);
 
+    %while (time < Tsim)
+    for time = (t0+dt) : dt : tfin
+        
+        U = StrangOperatorStep(U, Beta, Gamma, Delta, dt);
+
+        U_temp = ConstantNeighbourCalculator(U, Nx, Nz, ...
+            ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
+        U(first_set) = U_temp(first_set);
+
+        U = StrangOperatorStep(U, Beta, Gamma, Delta, dt);
+        
+        U = ApplyBoundaryConditions(U, Border, Node, ...
+            time + dt/2, x0, Beta, Gamma, Delta);
+
+        U_temp = ConstantNeighbourCalculator(U, Nx, Nz, ...
+            ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
+        U(second_set) = U_temp(second_set);
+
+        U = ApplyBoundaryConditions(U, Border, Node, ...
+            time + dt, x0, Beta, Gamma, Delta);
     end
+
+    U = StrangOperatorStep(U, Beta, Gamma, Delta, dt/2);
+
+    U_temp = ConstantNeighbourCalculator(U, Nx, Nz, ...
+        eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
+    U(first_set) = U_temp(first_set);
+
+    U = StrangOperatorStep(U, Beta, Gamma, Delta, dt/2);
+
+    U = ApplyBoundaryConditions(U, Border, Node, ...
+            tfin, x0, Beta, Gamma, Delta);
 
     RunTime(ih)          = toc;
     MaxError(ih)         = max(abs(U - BenchMarkSolution));
