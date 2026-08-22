@@ -13,7 +13,6 @@
 %                     BioPAT and Digitalization Group              %%%
 %******************************************************************
 %%%              Asymetric-Hopscotch Scheme                        %%%
-%%%               (!!!Filename is lying!!!)                        %%%
 %%%                    CNe / CNe Version                           %%%
 %******************************************************************
 % DESCRIPTION:
