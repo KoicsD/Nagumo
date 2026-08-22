@@ -86,9 +86,6 @@ RelativeMaxError  = zeros(Mh,1);  % Relative Maximum error at final time
 RunTime           = zeros(Mh,1);  % Runtime for each refinement
 
 U        = zeros(N,1);            % Solution vector
-U_Temp   = zeros(N,1);            % Temporary solution vector
-U_half   = zeros(N,1);            % Quarter-step solution
-U_full   = zeros(N,1);            % Half-step solution
 
 %%% End of Section 1
 %% Section 2: LeapFrog-Hopscotch CNe-CNe Scheme with Strang Splitting
@@ -196,7 +193,7 @@ for ih = 1:1:Mh
         % 1) Nonlinear term: First Strang operator half-step
         % ----------------------------------------------------
 
-        U_Temp = StrangOperatorStep(U, Beta, Gamma, Delta, dt);
+        U = StrangOperatorStep(U, Beta, Gamma, Delta, dt);
 
         % ----------------------------------------------------
         % 2) Diffusion term: full-step using LeapFrog-Hopscotch CNe-CNe
@@ -204,49 +201,49 @@ for ih = 1:1:Mh
         % Stage 1: Quarter-step CNe update for first set
         % ----------------------------------------------------
 
-        U_Temp = ConstantNeighbourCalculator_forSubSet(first_set, U_Temp, Nx, Nz, ...
+        U = ConstantNeighbourCalculator_forSubSet(first_set, U, Nx, Nz, ...
             eeq, ee1q, bq, Neb1, Neb2, Neb3, Neb4);
 
         % ----------------------------------------------------
         % Stage 2: Half-step CNe update for second set
         % ----------------------------------------------------
 
-        U_Temp = ConstantNeighbourCalculator_forSubSet(second_set, U_Temp, Nx, Nz, ...
+        U = ConstantNeighbourCalculator_forSubSet(second_set, U, Nx, Nz, ...
             eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
 
         % ----------------------------------------------------
         % Stage 3: Half-step CNe update for first set
         % ----------------------------------------------------
 
-        U_Temp = ConstantNeighbourCalculator_forSubSet(first_set, U_Temp, Nx, Nz, ...
+        U = ConstantNeighbourCalculator_forSubSet(first_set, U, Nx, Nz, ...
             eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
 
         % ----------------------------------------------------
         % Stage 4: Half-step CNe update for second set
         % ----------------------------------------------------
 
-        U_Temp = ConstantNeighbourCalculator_forSubSet(second_set, U_Temp, Nx, Nz, ...
+        U = ConstantNeighbourCalculator_forSubSet(second_set, U, Nx, Nz, ...
             eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
 
         % ----------------------------------------------------
         % Stage 5: Quarter-step CNe closing update for first set
         % ----------------------------------------------------
 
-        U_Temp = ConstantNeighbourCalculator_forSubSet(first_set, U_Temp, Nx, Nz, ...
+        U = ConstantNeighbourCalculator_forSubSet(first_set, U, Nx, Nz, ...
             eeq, ee1q, bq, Neb1, Neb2, Neb3, Neb4);
 
         % ----------------------------------------------------
         % Boundary condition update after diffusion step
         % ----------------------------------------------------
 
-        U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, ...
+        U = ApplyBoundaryConditions(U, Border, Node, ...
             time + dt, x0, Beta, Gamma, Delta);
 
         % ----------------------------------------------------
         % 3) Nonlinear term: Second Strang operator half-step
         % ----------------------------------------------------
 
-        U = StrangOperatorStep(U_Temp, Beta, Gamma, Delta, dt);
+        U = StrangOperatorStep(U, Beta, Gamma, Delta, dt);
 
         % ----------------------------------------------------
         % Advance physical time

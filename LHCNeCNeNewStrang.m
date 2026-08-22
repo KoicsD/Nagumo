@@ -86,8 +86,6 @@ RelativeMaxError  = zeros(Mh,1);  % Relative Maximum error at final time
 RunTime           = zeros(Mh,1);  % Runtime for each refinement
 
 U        = zeros(N,1);            % Solution vector
-U_half   = zeros(N,1);            % Quarter-step solution
-U_full   = zeros(N,1);            % Half-step solution
 
 %%% End of Section 1
 %% Section 2: LeapFrog-Hopscotch CNe-CNe Scheme with Strang Splitting
