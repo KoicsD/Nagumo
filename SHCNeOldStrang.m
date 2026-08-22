@@ -12,8 +12,7 @@
 %                     TUM School of Life Sciences,                 %%%
 %                     BioPAT and Digitalization Group              %%%
 %******************************************************************
-%%%                 Shifted-Hopscotch Scheme?                      %%%
-%%%              (!!!Filename possibly lying!!!)                   %%%
+%%%                 Shifted-Hopscotch Scheme                       %%%
 %%%                    CNe / CNe Version                           %%%
 %%%                  with Strang Splitting                         %%%
 %******************************************************************
