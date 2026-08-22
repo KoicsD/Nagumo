@@ -205,46 +205,36 @@ for ih = 1:1:Mh
         % Stage 1: Quarter-step CNe update for first set
         % ----------------------------------------------------
 
-        U_half = ConstantNeighbourCalculator(U_Temp, Nx, Nz, ...
+        U_Temp = ConstantNeighbourCalculator_forSubSet(first_set, U_Temp, Nx, Nz, ...
             eeq, ee1q, bq, Neb1, Neb2, Neb3, Neb4);
-
-        U_Temp(first_set) = U_half(first_set);
 
         % ----------------------------------------------------
         % Stage 2: Half-step CNe update for second set
         % ----------------------------------------------------
 
-        U_full = ConstantNeighbourCalculator(U_Temp, Nx, Nz, ...
+        U_Temp = ConstantNeighbourCalculator_forSubSet(second_set, U_Temp, Nx, Nz, ...
             eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
-
-        U_Temp(second_set) = U_full(second_set);
 
         % ----------------------------------------------------
         % Stage 3: Half-step CNe update for first set
         % ----------------------------------------------------
 
-        U_full = ConstantNeighbourCalculator(U_Temp, Nx, Nz, ...
+        U_Temp = ConstantNeighbourCalculator_forSubSet(first_set, U_Temp, Nx, Nz, ...
             eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
-
-        U_Temp(first_set) = U_full(first_set);
 
         % ----------------------------------------------------
         % Stage 4: Half-step CNe update for second set
         % ----------------------------------------------------
 
-        U_full = ConstantNeighbourCalculator(U_Temp, Nx, Nz, ...
+        U_Temp = ConstantNeighbourCalculator_forSubSet(second_set, U_Temp, Nx, Nz, ...
             eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
-
-        U_Temp(second_set) = U_full(second_set);
 
         % ----------------------------------------------------
         % Stage 5: Quarter-step CNe closing update for first set
         % ----------------------------------------------------
 
-        U_half = ConstantNeighbourCalculator(U_Temp, Nx, Nz, ...
+        U_Temp = ConstantNeighbourCalculator_forSubSet(first_set, U_Temp, Nx, Nz, ...
             eeq, ee1q, bq, Neb1, Neb2, Neb3, Neb4);
-
-        U_Temp(first_set) = U_half(first_set);
 
         % ----------------------------------------------------
         % Boundary condition update after diffusion step

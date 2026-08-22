@@ -196,10 +196,8 @@ for ih = 1:1:Mh
         % Stage A: CNe update for first checkerboard group
         % ----------------------------------------------------
 
-        U_stageA = ConstantNeighbourCalculator(U_Temp, Nx, Nz, ...
+        U_Temp = ConstantNeighbourCalculator_forSubSet(first_nodes, U_Temp, Nx, Nz, ...
             ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
-
-        U_Temp(first_nodes) = U_stageA(first_nodes);
 
         % ----------------------------------------------------
         % Boundary condition update between checkboar group handling
@@ -212,10 +210,8 @@ for ih = 1:1:Mh
         % Stage B: CNe update for second checkerboard group
         % ----------------------------------------------------
 
-        U_stageB = ConstantNeighbourCalculator(U_Temp, Nx, Nz, ...
+        U_Temp = ConstantNeighbourCalculator_forSubSet(second_nodes, U_Temp, Nx, Nz, ...
             ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
-
-        U_Temp(second_nodes) = U_stageB(second_nodes);
 
         % ----------------------------------------------------
         % Boundary condition update after diffusion step     -- Do we really need this?

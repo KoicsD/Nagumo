@@ -183,10 +183,8 @@ for ih = 1:1:Mh
         % Stage A: CNe update for first checkerboard group
         % ----------------------------------------------------
 
-        U_stageA = ConstantNeighbourCalculator(U, Nx, Nz, ...
+        U = ConstantNeighbourCalculator_forSubSet(first_nodes, U, Nx, Nz, ...
             ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
-
-        U(first_nodes) = U_stageA(first_nodes);
 
         % ----------------------------------------------------
         % Boundary condition update between checkboard group handling
@@ -198,10 +196,8 @@ for ih = 1:1:Mh
         % Stage B: CNe update for second checkerboard group
         % ----------------------------------------------------
 
-        U_stageB = ConstantNeighbourCalculator(U, Nx, Nz, ...
+        U = ConstantNeighbourCalculator_forSubSet(second_nodes, U, Nx, Nz, ...
             ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
-
-        U(second_nodes) = U_stageB(second_nodes);
 
         % ----------------------------------------------------
         % Update solution with nonlinear reaction contribution
