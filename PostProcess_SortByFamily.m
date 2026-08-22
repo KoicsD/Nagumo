@@ -33,18 +33,22 @@ end
 %% Classify Detected Files
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-schemeFamilies = {'CNe', 'LNe', 'CLQ', 'CLQ2', 'CLQ3', 'CpC', 'OEHopscotch', 'LeapfrogHopscotch', 'UPFD', 'Other'};
+schemeFamilies = {'CNe', 'LNe', 'CLQ', 'CLQ2', 'CLQ3', 'CpC', ...
+    'OEHopscotch', 'LeapfrogHopscotch', 'ShiftedHopscotch', 'AsymShiftedHopscotch', ...
+    'UPFD', 'Other'};
 
-familyFiles.CNe               = {};
-familyFiles.LNe               = {};
-familyFiles.CLQ               = {};
-familyFiles.CLQ2              = {};
-familyFiles.CLQ3              = {};
-familyFiles.CpC               = {};
-familyFiles.OEHopscotch       = {};
-familyFiles.LeapfrogHopscotch = {};
-familyFiles.UPFD              = {};
-familyFiles.Other             = {};
+familyFiles.CNe                     = {};
+familyFiles.LNe                     = {};
+familyFiles.CLQ                     = {};
+familyFiles.CLQ2                    = {};
+familyFiles.CLQ3                    = {};
+familyFiles.CpC                     = {};
+familyFiles.OEHopscotch             = {};
+familyFiles.LeapfrogHopscotch       = {};
+familyFiles.ShiftedHopscotch        = {};
+familyFiles.AsymShiftedHopscotch    = {};
+familyFiles.UPFD                    = {};
+familyFiles.Other                   = {};
 
 for k = 1:numel(fileNames)
 
@@ -276,16 +280,18 @@ figure(figNumber);
 clf;
 hold on;
 
-categoryCounter.CNe               = 0;
-categoryCounter.LNe               = 0;
-categoryCounter.CLQ               = 0;
-categoryCounter.CLQ2              = 0;
-categoryCounter.CLQ3              = 0;
-categoryCounter.CpC               = 0;
-categoryCounter.OEHopscotch       = 0;
-categoryCounter.LeapfrogHopscotch = 0;
-categoryCounter.UPFD              = 0;
-categoryCounter.Other             = 0;
+categoryCounter.CNe                     = 0;
+categoryCounter.LNe                     = 0;
+categoryCounter.CLQ                     = 0;
+categoryCounter.CLQ2                    = 0;
+categoryCounter.CLQ3                    = 0;
+categoryCounter.CpC                     = 0;
+categoryCounter.OEHopscotch             = 0;
+categoryCounter.LeapfrogHopscotch       = 0;
+categoryCounter.ShiftedHopscotch        = 0;
+categoryCounter.AsymShiftedHopscotch    = 0;
+categoryCounter.UPFD                    = 0;
+categoryCounter.Other                   = 0;
 
 plottedMethods = 0;
 
@@ -394,6 +400,10 @@ elseif startsWith(fname, 'Hopscotch')
     family = 'OEHopscotch';
 elseif startsWith(fname, 'LH')
     family = 'LeapfrogHopscotch';
+elseif startsWith(fname, 'SH')
+    family = 'ShiftedHopscotch';
+elseif startsWith(fname, 'ASH')
+    family = 'AsymShiftedHopscotch';
 elseif startsWith(fname, 'UPFD')
     family = 'UPFD';
 else
