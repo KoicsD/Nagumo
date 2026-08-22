@@ -86,7 +86,6 @@ RelativeMaxError  = zeros(Mh,1);  % Relative Maximum error at final time
 RunTime           = zeros(Mh,1);  % Runtime for each refinement
 
 U        = zeros(N,1);            % Solution vector
-U_Temp   = zeros(N,1);            % Temporary solution vector
 U_half   = zeros(N,1);            % Quarter-step solution
 U_full   = zeros(N,1);            % Half-step solution
 
@@ -162,31 +161,18 @@ for ih = 1:1:Mh
 
     tic
 
-
-        % ----------------------------------------------------
-        % 1) Nonlinear term: First Strang operator half-step
-        % ----------------------------------------------------
-
         U = StrangOperatorStep(U, Beta, Gamma, Delta, dt/2);
 
-        % ----------------------------------------------------
-        % 2) Diffusion term: full-step using LeapFrog-Hopscotch CNe-CNe
-        % ----------------------------------------------------
-        % Stage 1: Quarter-step CNe update for first set
-        % ----------------------------------------------------
-
-        U_temp = ConstantNeighbourCalculator(U, Nx, Nz, ...
+        U = ConstantNeighbourCalculator_forSubSet(first_set, U, Nx, Nz, ...
             eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
-        U(first_set) = U_temp(first_set);
 
         U = StrangOperatorStep(U, Beta, Gamma, Delta, dt/2);
         
         U = ApplyBoundaryConditions(U, Border, Node, ...
             t0 + dt/2, x0, Beta, Gamma, Delta);
 
-        U_temp = ConstantNeighbourCalculator(U, Nx, Nz, ...
+        U = ConstantNeighbourCalculator_forSubSet(second_set, U, Nx, Nz, ...
             ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
-        U(second_set) = U_temp(second_set);
 
         U = ApplyBoundaryConditions(U, Border, Node, ...
             t0 + dt, x0, Beta, Gamma, Delta);
@@ -196,18 +182,16 @@ for ih = 1:1:Mh
         
         U = StrangOperatorStep(U, Beta, Gamma, Delta, dt);
 
-        U_temp = ConstantNeighbourCalculator(U, Nx, Nz, ...
+        U = ConstantNeighbourCalculator_forSubSet(first_set, U, Nx, Nz, ...
             ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
-        U(first_set) = U_temp(first_set);
 
         U = StrangOperatorStep(U, Beta, Gamma, Delta, dt);
         
         U = ApplyBoundaryConditions(U, Border, Node, ...
             time + dt/2, x0, Beta, Gamma, Delta);
 
-        U_temp = ConstantNeighbourCalculator(U, Nx, Nz, ...
+        U = ConstantNeighbourCalculator_forSubSet(second_set, U, Nx, Nz, ...
             ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
-        U(second_set) = U_temp(second_set);
 
         U = ApplyBoundaryConditions(U, Border, Node, ...
             time + dt, x0, Beta, Gamma, Delta);
@@ -215,9 +199,8 @@ for ih = 1:1:Mh
 
     U = StrangOperatorStep(U, Beta, Gamma, Delta, dt/2);
 
-    U_temp = ConstantNeighbourCalculator(U, Nx, Nz, ...
+    U = ConstantNeighbourCalculator_forSubSet(first_set, U, Nx, Nz, ...
         eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
-    U(first_set) = U_temp(first_set);
 
     U = StrangOperatorStep(U, Beta, Gamma, Delta, dt/2);
 

@@ -188,10 +188,8 @@ for ih = 1:1:Mh
         %             with boundary condition update
         %====================================================
 
-        U_full = ConstantNeighbourCalculator(U, Nx, Nz, ...
+        U = ConstantNeighbourCalculator_forSubSet(second_set, U, Nx, Nz, ...
             eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
-
-        U(second_set) = U_full(second_set);
 
         U = ApplyBoundaryConditions(U, Border, Node, ...
             time+dt/2, x0, Beta, Gamma, Delta);
@@ -201,10 +199,8 @@ for ih = 1:1:Mh
         %             with boundary condition update
         %====================================================
 
-        U_full = ConstantNeighbourCalculator(U, Nx, Nz, ...
+        U = ConstantNeighbourCalculator_forSubSet(first_set, U, Nx, Nz, ...
             ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
-
-        U(first_set) = U_full(first_set);
 
         U = ApplyBoundaryConditions(U, Border, Node, ...
             time+dt, x0, Beta, Gamma, Delta);
@@ -213,10 +209,8 @@ for ih = 1:1:Mh
         % Stage 3: Half-step CNe update for second set
         %====================================================
 
-        U_full = ConstantNeighbourCalculator(U, Nx, Nz, ...
+        U = ConstantNeighbourCalculator_forSubSet(second_set, U, Nx, Nz, ...
             eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
-
-        U(second_set) = U_full(second_set);
 
         % ----------------------------------------------------
         % Update solution with nonlinear reaction contribution
