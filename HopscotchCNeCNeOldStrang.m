@@ -83,9 +83,6 @@ RelativeMaxError  = zeros(Mh,1);  % Relative Maximum error at final time
 RunTime           = zeros(Mh,1);  % Runtime for each refinement
 
 U        = zeros(N,1);            % Solution vector
-U_Temp   = zeros(N,1);            % Temporary solution vector
-U_stageA = zeros(N,1);            % First Hopscotch stage
-U_stageB = zeros(N,1);            % Second Hopscotch stage
 
 %%% End of Section 1
 %% Section 2: Hopscotch CNe-CNe Scheme with Strang Splitting
@@ -181,13 +178,13 @@ for ih = 1:1:Mh
         % 1) Nonlinear term: First Strang operator half-step
         % ----------------------------------------------------
 
-        U_Temp = StrangOperatorStep(U, Beta, Gamma, Delta, dt);
+        U = StrangOperatorStep(U, Beta, Gamma, Delta, dt);
 
         % ----------------------------------------------------
         % Boundary condition update before diffusion-steps
         % ----------------------------------------------------
 
-        U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, ...
+        U = ApplyBoundaryConditions(U, Border, Node, ...
             time + dt/2, x0, Beta, Gamma, Delta);
 
         % ----------------------------------------------------
@@ -196,34 +193,34 @@ for ih = 1:1:Mh
         % Stage A: CNe update for first checkerboard group
         % ----------------------------------------------------
 
-        U_Temp = ConstantNeighbourCalculator_forSubSet(first_nodes, U_Temp, Nx, Nz, ...
+        U = ConstantNeighbourCalculator_forSubSet(first_nodes, U, Nx, Nz, ...
             ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
 
         % ----------------------------------------------------
         % Boundary condition update between checkboar group handling
         % ----------------------------------------------------
 
-        U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, time + dt, x0, Beta, Gamma, Delta);
+        U = ApplyBoundaryConditions(U, Border, Node, time + dt, x0, Beta, Gamma, Delta);
 
         % ----------------------------------------------------
         % Stage B: CNe update for second checkerboard group
         % ----------------------------------------------------
 
-        U_Temp= ConstantNeighbourCalculator_forSubSet(second_nodes, U_Temp, Nx, Nz, ...
+        U = ConstantNeighbourCalculator_forSubSet(second_nodes, U, Nx, Nz, ...
             ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
 
         % ----------------------------------------------------
         % Boundary condition update after diffusion step     -- Do we really need it?
         % ----------------------------------------------------
 
-%         U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, ...
+%         U = ApplyBoundaryConditions(U, Border, Node, ...
 %             time + dt, x0, Beta, Gamma, Delta);
 
         % ----------------------------------------------------
         % 3) Nonlinear term: Second Strang operator half-step
         % ----------------------------------------------------
 
-        U = StrangOperatorStep(U_Temp, Beta, Gamma, Delta, dt);
+        U = StrangOperatorStep(U, Beta, Gamma, Delta, dt);
 
         % ----------------------------------------------------
         % Advance physical time
