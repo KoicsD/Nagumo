@@ -86,8 +86,6 @@ RelativeMaxError  = zeros(Mh,1);  % Relative Maximum error at final time
 RunTime           = zeros(Mh,1);  % Runtime for each refinement
 
 U        = zeros(N,1);            % Solution vector
-U_stageA = zeros(N,1);            % First Hopscotch stage
-U_stageB = zeros(N,1);            % Second Hopscotch stage
 
 %%% End of Section 1
 %% Section 2: Hopscotch CNe-CNe Scheme
