@@ -102,13 +102,7 @@ dtSubstep = operatorSubstepFraction * dt;
 % This function is designed to support multiple Strang-based solvers.
 % Each solver can use its own operator formula if needed.
 
-switch caller_name
-
-    %========================================================
-    % ▶️ Case 1: Strang-based schemes using closed-form exponential formula
-    %========================================================
-    case {'CNeNewStrang', 'CpCNewStrang', 'LNeNewStrang', 'CLQNewStrang', 'CLQ2NewStrang', 'CLQ3NewStrang', ...
-          'HopscotchCNeCNeNewStrang', 'LHCNeCNeNewStrang', 'SHCNeNewStrang', 'ASHCNeNewStrang', 'UPFDNewStrang'}
+    if endsWith(caller_name, 'NewStrang')
 
         % ----------------------------------------------------
         % Closed-form operator update
@@ -124,11 +118,7 @@ switch caller_name
             .* ( Uold.^(-Delta) - 1 ) ...
             ).^(1 / Delta);
 
-    %========================================================
-    % ▶️ Case 2: Strang-based schemes using rational formula
-    %========================================================
-    case {'CNeOldStrang',  'CpCOldStrang', 'LNeOldStrang', 'CLQOldStrang', 'CLQ2OldStrang', 'CLQ3OldStrang'...
-           'HopscotchCNeCNeOldStrang', 'LHCNeCNeOldStrang', 'SHCNeOldStrang', 'ASHCNeOldStrang', 'UPFDOldStrang' }
+    elseif endsWith(caller_name, 'OldStrang')
 
         % ----------------------------------------------------
         % Rational operator update based on Eq. (3.4)-type form
@@ -144,12 +134,9 @@ switch caller_name
             ./ ( ...
             1 + Beta .* dtSubstep .* (Gamma + Uold.^(2 * Delta)) );
 
-    %========================================================
-    % ▶️ Default Case
-    %========================================================
-    otherwise
+    else
         error("Unknown caller '%s'. Please define its operator formula in StrangOperatorStep.", caller_name);
-end
+    end
 
 end % End of Function
 
