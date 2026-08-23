@@ -17,7 +17,7 @@
 %******************************************************************
 % DESCRIPTION:
 %
-% This script implements the LeapFrog-Hopscotch method using the
+% This script implements the Asymmetric-Hopscotch method using the
 % Constant Neighbour (CNe) scheme.
 %
 % The computational nodes are divided into two checkerboard groups:
