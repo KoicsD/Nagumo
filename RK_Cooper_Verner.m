@@ -55,6 +55,7 @@ Tsim = tfin - t0;                 % Total simulation time interval
 
 dt_values = zeros(Mh,1);          % Time step sizes
 MaxError  = zeros(Mh,1);          % Max error per refinement
+RelativeMaxError = zeros(Mh, 1);  % Max error relative to change of anal. sol.
 RunTime   = zeros(Mh,1);          % Runtime tracking
 
 U = zeros(N,1);                   % Solution vector
@@ -198,6 +199,7 @@ for ih = 1:1:Mh    % Mh: Number of time step sizes
 
     RunTime(ih)  = toc;
     MaxError(ih) = max(abs(U - BenchMarkSolution));
+    RelativeMaxError(ih) = MaxError(ih) / abs(max(BenchMarkSolution - U0));
 
 end
 

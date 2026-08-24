@@ -24,6 +24,7 @@ Tsim = tfin - t0;
 
 dt_values = zeros(Mh,1);
 MaxError  = zeros(Mh,1);
+RelativeMaxError = zeros(Mh, 1);
 RunTime   = zeros(Mh,1);
 
 U = zeros(N,1);
@@ -159,6 +160,7 @@ for ih = 1:Mh
     
     RunTime(ih)  = toc;
     MaxError(ih) = max(abs(U - BenchMarkSolution));
+    RelativeMaxError(ih) = MaxError(ih) / max(abs(BenchMarkSolution - U0));
     
 end
 

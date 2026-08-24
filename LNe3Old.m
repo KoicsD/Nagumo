@@ -165,7 +165,7 @@ for ih = 1:Mh
 
     RunTime(ih)  = toc;
     MaxError(ih) = max(abs(U - BenchMarkSolution));
-    RelativeMaxError(ih) = MaxError(ih) / max(abs(BenchMarkSolution));
+    RelativeMaxError(ih) = MaxError(ih) / max(abs(BenchMarkSolution - U0));
 
 end
 
