@@ -51,6 +51,7 @@ load myFile
 
 dt_values = zeros(Mh,1);          % Time step sizes
 MaxError  = zeros(Mh,1);          % Max error at each refinement
+RelativeMaxError = zeros(Mh,1);   % Max error relative to change of anal. sol.
 RunTime   = zeros(Mh,1);          % Runtime tracking
 Tsim = tfin - t0;                 % Total simulation time interval
 
@@ -189,6 +190,7 @@ for ih=1:1:Mh    % Mh: Number of time step sizes
     RunTime(ih) = toc;  % Record elapsed time for this simulation
 
     MaxError(ih, 1) = max(abs(U - BenchMarkSolution));
+    RelativeMaxError(ih, 1) = MaxError(ih, 1) / max(abs(BenchMarkSolution - U0));
 
 end
 

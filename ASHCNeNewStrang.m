@@ -191,7 +191,7 @@ for ih = 1:Mh
     MaxError(ih) = max(abs(U - BenchMarkSolution));
 
     RelativeMaxError(ih) = ...
-        MaxError(ih) / max(abs(BenchMarkSolution));
+        MaxError(ih) / max(abs(BenchMarkSolution - U0));
 
 end
 
