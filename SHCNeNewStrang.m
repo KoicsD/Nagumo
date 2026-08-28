@@ -115,7 +115,7 @@ end
 % 🔄 Loop over time-step refinements
 %******************************************************************
 
-for ih = 1:1:Mh
+for ih = 2:1:Mh  %from 2 because dt = tsim means no sens for this method
 
     %========================================================
     % ⏱️ Time-step Definition
@@ -137,18 +137,17 @@ for ih = 1:1:Mh
     % 📲 Call ParametersCalculator
     %========================================================
 
-    dt_quarter = dt / 4;
     dt_half    = dt / 2;
 
-    [bq, eeq, ee1q] = ParametersCalculator(M1, N, dt_quarter);
+    [b, ee, ee1] = ParametersCalculator(M1, N, dt);
     [bh, eeh, ee1h] = ParametersCalculator(M1, N, dt_half);
 
     %========================================================
     % 🔧 Initialization for Time Integration
     %========================================================
 
-    time        = 0;              % Physical time
-    global_step = 0;              % LeapFrog-Hopscotch step counter
+%     time        = 0;              % Physical time
+%     global_step = 0;              % LeapFrog-Hopscotch step counter
     U           = U0;             % Initial condition
 
     %========================================================
@@ -157,107 +156,95 @@ for ih = 1:1:Mh
 
     tic
 
-    while (time < Tsim)
+
+    for time = t0 : 2*dt : tfin-2*dt  % scheme repeats over 2 timesteps
+
 
         % ----------------------------------------------------
-        % Adjust time-step to avoid exceeding final time
+        % Stage 1: Half step for odd nodes (with non-linearity for all nodes)
         % ----------------------------------------------------
 
-        if (Tsim - time) <= dt
+        % First strang step:
+        U = StrangOperatorStep(U, Beta, Gamma, Delta, dt/2);
 
-            dt = min(dt, Tsim - time);
-
-            dt_quarter = dt / 4;
-            dt_half    = dt / 2;
-
-            [bq, eeq, ee1q] = ParametersCalculator(M1, N, dt_quarter);
-            [bh, eeh, ee1h] = ParametersCalculator(M1, N, dt_half);
-
-        end
-
-        global_step = global_step + 1;
-
-        % ----------------------------------------------------
-        % Alternating LeapFrog-Hopscotch order
-        % ----------------------------------------------------
-
-        if mod(global_step,2) == 1
-            first_set  = even_nodes;
-            second_set = odd_nodes;
-        else
-            first_set  = odd_nodes;
-            second_set = even_nodes;
-        end
-
-        % ----------------------------------------------------
-        % 1) Nonlinear term: First Strang operator half-step
-        % ----------------------------------------------------
-
-        U = StrangOperatorStep(U, Beta, Gamma, Delta, dt);
-
-        % ----------------------------------------------------
-        % 2) Diffusion term: full-step using LeapFrog-Hopscotch CNe-CNe
-        % ----------------------------------------------------
-        % Stage 1: Quarter-step CNe update for first set
-        % ----------------------------------------------------
-
-        U = ConstantNeighbourCalculator_forSubSet(first_set, U, Nx, Nz, ...
-            eeq, ee1q, bq, Neb1, Neb2, Neb3, Neb4);
-
-        % ----------------------------------------------------
-        % Stage 2: Half-step CNe update for second set
-        % ----------------------------------------------------
-
-        U = ConstantNeighbourCalculator_forSubSet(second_set, U, Nx, Nz, ...
+        % Diffusion term:
+        U = ConstantNeighbourCalculator_forSubSet(odd_nodes, U, Nx, Nz, ...
             eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
 
-        % ----------------------------------------------------
-        % Stage 3: Half-step CNe update for first set
-        % ----------------------------------------------------
+        % Second strang step:
+        U = StrangOperatorStep(U, Beta, Gamma, Delta, dt/2);
 
-        U = ConstantNeighbourCalculator_forSubSet(first_set, U, Nx, Nz, ...
-            eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
-
-        % ----------------------------------------------------
-        % Stage 4: Half-step CNe update for second set
-        % ----------------------------------------------------
-
-        U = ConstantNeighbourCalculator_forSubSet(second_set, U, Nx, Nz, ...
-            eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
+        % Boundary update:
+        U = ApplyBoundaryConditions(U, Border, Node, ...
+            time + 0.5*dt, x0, Beta, Gamma, Delta);
 
         % ----------------------------------------------------
-        % Stage 5: Quarter-step CNe closing update for first set
+        % Stage 2: Full step for even nodes (linear diffusion)
         % ----------------------------------------------------
 
-        U = ConstantNeighbourCalculator_forSubSet(first_set, U, Nx, Nz, ...
-            eeq, ee1q, bq, Neb1, Neb2, Neb3, Neb4);
+        % Diffusion term:
+        U = ConstantNeighbourCalculator_forSubSet(even_nodes, U, Nx, Nz, ...
+            ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
 
-        % ----------------------------------------------------
-        % Boundary condition update after diffusion step
-        % ----------------------------------------------------
-
+        % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
             time + dt, x0, Beta, Gamma, Delta);
 
         % ----------------------------------------------------
-        % 3) Nonlinear term: Second Strang operator half-step
+        % Stage 3: Full step for odd nodes (with non-linearity for all nodes)
         % ----------------------------------------------------
 
+        % First strang step:
         U = StrangOperatorStep(U, Beta, Gamma, Delta, dt);
 
-        % ----------------------------------------------------
-        % Advance physical time
-        % ----------------------------------------------------
-
-        time = time + dt;
-
-        % ----------------------------------------------------
-        % Enforce boundary values at new time level
-        % ----------------------------------------------------
-
+        % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
-            time, x0, Beta, Gamma, Delta);
+            time + dt, x0, Beta, Gamma, Delta);
 
+        % Diffusion term:
+        U = ConstantNeighbourCalculator_forSubSet(odd_nodes, U, Nx, Nz, ...
+            ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
+
+        % Second strang step:
+        U = StrangOperatorStep(U, Beta, Gamma, Delta, dt);
+
+        % Boundary update:
+        U = ApplyBoundaryConditions(U, Border, Node, ...
+            time + 1.5*dt, x0, Beta, Gamma, Delta);
+
+        % ----------------------------------------------------
+        % Stage 4: Full step for even nodes (linear diffusion)
+        % ----------------------------------------------------
+
+        % Diffusion term:
+        U = ConstantNeighbourCalculator_forSubSet(even_nodes, U, Nx, Nz, ...
+            ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
+
+        % Boundary update:
+        U = ApplyBoundaryConditions(U, Border, Node, ...
+            time + 2*dt, x0, Beta, Gamma, Delta);
+
+        % ----------------------------------------------------
+        % Stage 5: Half step for odd nodes (with non-linearity for all nodes)
+        % ----------------------------------------------------
+
+        % First strang step:
+        U = StrangOperatorStep(U, Beta, Gamma, Delta, dt/2);
+
+        % Boundary update:
+        U = ApplyBoundaryConditions(U, Border, Node, ...
+            time + 2*dt, x0, Beta, Gamma, Delta);
+
+        % Diffusion term:
+        U = ConstantNeighbourCalculator_forSubSet(odd_nodes, U, Nx, Nz, ...
+            eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
+
+        % Second strang step:
+        U = StrangOperatorStep(U, Beta, Gamma, Delta, dt/2);
+
+        % Boundary update:
+        U = ApplyBoundaryConditions(U, Border, Node, ...
+            time + 2*dt, x0, Beta, Gamma, Delta);
     end
 
     RunTime(ih)          = toc;
