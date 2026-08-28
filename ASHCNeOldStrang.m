@@ -3,6 +3,7 @@
 % Authors : Endre Kovács & Mahmoud Saleh
 % Co-Author: Daniel Koics
 %       using CodeCopilot on chatgpt.com
+%       (mixed from CLCNeCNeNewStrang and ASHCNeNew)
 %-----------------------------------------------------------------
 %%%              Asymmetric-Hopscotch Scheme
 %%%                    CNe / CNe Version
@@ -100,7 +101,6 @@ for ih = 1:Mh
     [bh, eeh, ee1h] = ParametersCalculator(M1, N, dt_half);
     [b, ee, ee1]    = ParametersCalculator(M1, N, dt);
 
-    time = t0;
     U    = U0;
 
     first_set  = even_nodes;
@@ -108,81 +108,76 @@ for ih = 1:Mh
 
     tic
 
-    while time < tfin
-
-        current_dt = min(dt_original, tfin - time);
-
-        if current_dt <= 0
-            break;
-        end
-
-        if current_dt ~= dt
-            dt = current_dt;
-
-            dt_half = dt / 2;
-
-            [bh, eeh, ee1h] = ParametersCalculator(M1, N, dt_half);
-            [b, ee, ee1]    = ParametersCalculator(M1, N, dt);
-        end
+    for time = t0 : dt : tfin-dt
 
         %==========================================================
-        % Stage 1: Nonlinear/operator half-step
+        % Stage 1: Half step for second checkerboard set
+        %          (with non-linearity for all nodes)
         %==========================================================
 
+        % First strang step:
         U = StrangOperatorStep( ...
             U, Beta, Gamma, Delta, dt / 2);
 
-        %==========================================================
-        % Stage 2: Half-step CNe update for second checkerboard set
-        %==========================================================
-
+        % Diffusion term:
         U = ConstantNeighbourCalculator_forSubSet( ...
             second_set, U, Nx, Nz, ...
             eeh, ee1h, bh, ...
             Neb1, Neb2, Neb3, Neb4);
 
+        % Second strang step:
+        U = StrangOperatorStep( ...
+            U, Beta, Gamma, Delta, dt / 2);
+
+        % Boundary update:
         U = ApplyBoundaryConditions( ...
             U, Border, Node, ...
             time + dt / 2, ...
             x0, Beta, Gamma, Delta);
 
         %==========================================================
-        % Stage 3: Full-step CNe update for first checkerboard set
+        % Stage 2: Full-step for first checkerboard set
+        %          (linear diffusion)
         %==========================================================
 
+        % Diffusion term:
         U = ConstantNeighbourCalculator_forSubSet( ...
             first_set, U, Nx, Nz, ...
             ee, ee1, b, ...
             Neb1, Neb2, Neb3, Neb4);
 
+        % Unnecessary to update boundaries before strang step...
+
+        %==========================================================
+        % Stage 3: Another half step for second checkerboard set
+        %          (with non-linearity for all nodes)
+        %==========================================================
+
+        % First strang step:
+        U = StrangOperatorStep( ...
+            U, Beta, Gamma, Delta, dt / 2);
+   
+        % Boundary update before diffusion term:
         U = ApplyBoundaryConditions( ...
             U, Border, Node, ...
             time + dt, ...
             x0, Beta, Gamma, Delta);
 
-        %==========================================================
-        % Stage 4: Half-step CNe update for second checkerboard set
-        %==========================================================
-
+        % Diffusion term:
         U = ConstantNeighbourCalculator_forSubSet( ...
             second_set, U, Nx, Nz, ...
             eeh, ee1h, bh, ...
             Neb1, Neb2, Neb3, Neb4);
 
-        %==========================================================
-        % Stage 5: Nonlinear/operator half-step
-        %==========================================================
-
+        % Second strang step:
         U = StrangOperatorStep( ...
             U, Beta, Gamma, Delta, dt / 2);
 
-        time = time + dt;
-
+        % Boundary update:
         U = ApplyBoundaryConditions( ...
             U, Border, Node, ...
-            time, ...
+            time + dt, ...
             x0, Beta, Gamma, Delta);
-
     end
 
     RunTime(ih) = toc;

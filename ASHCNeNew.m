@@ -147,7 +147,6 @@ for ih = 1:1:Mh
     %========================================================
 
     time        = 0;              % Physical time
-    global_step = 0;              % LeapFrog-Hopscotch step counter
     U           = U0;             % Initial condition
 
     %========================================================
@@ -171,63 +170,49 @@ for ih = 1:1:Mh
             [bh, eeh, ee1h] = ParametersCalculator(M1, N, dt_half);
 
         end
-
-        global_step = global_step + 1;
-
-        % ----------------------------------------------------
-        % Alternating LeapFrog-Hopscotch order
-        % ----------------------------------------------------
-
-            first_set  = even_nodes;
-            second_set = odd_nodes;
    
         %====================================================
-        % Stage 1: Half-step CNe update for second set
+        % Diffusion Stage 1: Half step for odd nodes
         %             with boundary condition update
         %====================================================
 
-        U = ConstantNeighbourCalculator_forSubSet(second_set, U, Nx, Nz, ...
+        U = ConstantNeighbourCalculator_forSubSet(odd_nodes, U, Nx, Nz, ...
             eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
 
         U = ApplyBoundaryConditions(U, Border, Node, ...
             time+dt/2, x0, Beta, Gamma, Delta);
 
         %====================================================
-        % Stage 2: Half-step CNe update for first set
+        % Diffusion Stage 2: Full step for even nodes
         %             with boundary condition update
         %====================================================
 
-        U = ConstantNeighbourCalculator_forSubSet(first_set, U, Nx, Nz, ...
+        U = ConstantNeighbourCalculator_forSubSet(even_nodes, U, Nx, Nz, ...
             ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
 
         U = ApplyBoundaryConditions(U, Border, Node, ...
             time+dt, x0, Beta, Gamma, Delta);
 
         %====================================================
-        % Stage 3: Half-step CNe update for second set
+        % Diffusion Stage 3: Half step for odd nodes
         %====================================================
 
-        U = ConstantNeighbourCalculator_forSubSet(second_set, U, Nx, Nz, ...
+        U = ConstantNeighbourCalculator_forSubSet(odd_nodes, U, Nx, Nz, ...
             eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
 
-        % ----------------------------------------------------
-        % Update solution with nonlinear reaction contribution
-        % ----------------------------------------------------
+        %====================================================
+        % Treating non-linear term with bound. cond. update
+        %====================================================
 
         U = 1 ./ ( ...
             1 + exp( Delta * ( Gamma - U.^Delta ) * Beta * dt ) ...
             .* ( U.^(-Delta) - 1 ) ...
             ).^(1/Delta);
 
-        time = time + dt;
-
-        % ----------------------------------------------------
-        % Enforce boundary values at new time level
-        % ----------------------------------------------------
-
         U = ApplyBoundaryConditions(U, Border, Node, ...
-            time, x0, Beta, Gamma, Delta);
+            time + dt, x0, Beta, Gamma, Delta);
 
+        time = time + dt;
     end
 
     RunTime(ih)          = toc;

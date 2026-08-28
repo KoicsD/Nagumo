@@ -13,7 +13,6 @@
 %                     BioPAT and Digitalization Group              %%%
 %******************************************************************
 %%%                 Shifted-Hopscotch Scheme                       %%%
-%%%                 (!!!Filename is lying!!!)                      %%%
 %%%                    CNe / CNe Version                           %%%
 %******************************************************************
 % DESCRIPTION:
@@ -117,7 +116,7 @@ end
 % 🔄 Loop over time-step refinements
 %******************************************************************
 
-for ih = 1:1:Mh
+for ih = 2:1:Mh  % from 2 because dt = tsim means no sense for this method
 
     %========================================================
     % ⏱️ Time-step Definition
@@ -139,125 +138,104 @@ for ih = 1:1:Mh
     % 📲 Call ParametersCalculator
     %========================================================
 
-    dt_quarter = dt / 4;
     dt_half    = dt / 2;
 
-    [bq, eeq, ee1q] = ParametersCalculator(M1, N, dt_quarter);
+    [b, ee, ee1] = ParametersCalculator(M1, N, dt);
     [bh, eeh, ee1h] = ParametersCalculator(M1, N, dt_half);
 
     %========================================================
     % 🔧 Initialization for Time Integration
     %========================================================
 
-    time        = 0;              % Physical time
-    global_step = 0;              % LeapFrog-Hopscotch step counter
     U           = U0;             % Initial condition
 
     %========================================================
-    % ▶️ Time Integration Using LeapFrog-Hopscotch Scheme
+    % ▶️ Time Integration Using Shifted Hopscotch Scheme
     %========================================================
 
     tic
 
-    while (time < Tsim)
-
-        % ----------------------------------------------------
-        % Adjust time-step to avoid exceeding final time
-        % ----------------------------------------------------
-
-        if (Tsim - time) <= dt
-
-            dt = min(dt, Tsim - time);
-
-            dt_quarter = dt / 4;
-            dt_half    = dt / 2;
-
-            [bq, eeq, ee1q] = ParametersCalculator(M1, N, dt_quarter);
-            [bh, eeh, ee1h] = ParametersCalculator(M1, N, dt_half);
-
-        end
-
-        global_step = global_step + 1;
-
-        % ----------------------------------------------------
-        % Alternating LeapFrog-Hopscotch order
-        % ----------------------------------------------------
-
-        if mod(global_step,2) == 1
-            first_set  = even_nodes;
-            second_set = odd_nodes;
-        else
-            first_set  = odd_nodes;
-            second_set = even_nodes;
-        end
+    for time = t0 : 2*dt : tfin-2*dt
 
         %====================================================
-        % Stage 1: Quarter-step CNe update for first set
-        %             with boundary condition update
+        % Diffusion Stage 1: Half step for odd nodes
         %====================================================
 
-        U = ConstantNeighbourCalculator_forSubSet(first_set, U, Nx, Nz, ...
-            eeq, ee1q, bq, Neb1, Neb2, Neb3, Neb4);
-
-        U = ApplyBoundaryConditions(U, Border, Node, ...
-            time+0.25*dt, x0, Beta, Gamma, Delta);
-
-        %====================================================
-        % Stage 2: Half-step CNe update for second set
-        %             with boundary condition update
-        %====================================================
-
-        U = ConstantNeighbourCalculator_forSubSet(second_set, U, Nx, Nz, ...
+        % Diffusion step:
+        U = ConstantNeighbourCalculator_forSubSet(odd_nodes, U, Nx, Nz, ...
             eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
 
+        % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
             time+0.5*dt, x0, Beta, Gamma, Delta);
 
         %====================================================
-        % Stage 3: Half-step CNe update for first set
-        %             with boundary condition update
+        % Diffusion Stage 2: Full step for even nodes
         %====================================================
 
-        U = ConstantNeighbourCalculator_forSubSet(first_set, U, Nx, Nz, ...
-            eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
+        % Diffusion step
+        U = ConstantNeighbourCalculator_forSubSet(even_nodes, U, Nx, Nz, ...
+            ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
 
-        U = ApplyBoundaryConditions(U, Border, Node, ...
-            time+0.75*dt, x0, Beta, Gamma, Delta);
+        % No need to update boundaries before non.-lin. treatment
 
         %====================================================
-        % Stage 4: Half-step CNe update for second set
-        %             with boundary condition update
+        % Treating non-linear term for the 1st time
         %====================================================
 
-        U = ConstantNeighbourCalculator_forSubSet(second_set, U, Nx, Nz, ...
-            eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
+        % Non-linear term:
+        U = U .* (1 + Beta * dt * (1 + Gamma) .* U.^Delta) ...
+            ./ ( 1 + Beta * dt * (U.^(2*Delta) + Gamma) );
 
+        % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
             time+dt, x0, Beta, Gamma, Delta);
 
         %====================================================
-        % Stage 5: Quarter-step CNe closing update for first set
+        % Diffusin Stage 3: Full step odd nodes
         %====================================================
 
-        U = ConstantNeighbourCalculator_forSubSet(first_set, U, Nx, Nz, ...
-            eeq, ee1q, bq, Neb1, Neb2, Neb3, Neb4);
+        % Diffusion step:
+        U = ConstantNeighbourCalculator_forSubSet(odd_nodes, U, Nx, Nz, ...
+            ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
 
-        % ----------------------------------------------------
-        % Update solution with nonlinear reaction contribution
-        % ----------------------------------------------------
+        % Boundary update:
+        U = ApplyBoundaryConditions(U, Border, Node, ...
+            time+1.5*dt, x0, Beta, Gamma, Delta);
 
+        %====================================================
+        % Diffusion Stage 4: Full step for even nodes
+        %====================================================
+
+        % Diffusion step:
+        U = ConstantNeighbourCalculator_forSubSet(even_nodes, U, Nx, Nz, ...
+            ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
+
+        % Boundary update:
+        U = ApplyBoundaryConditions(U, Border, Node, ...
+            time+2*dt, x0, Beta, Gamma, Delta);
+
+        %====================================================
+        % Diffusion Stage 5: Half step for odd nodes
+        %====================================================
+
+        % Diffusion step:
+        U = ConstantNeighbourCalculator_forSubSet(odd_nodes, U, Nx, Nz, ...
+            eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
+
+        % No need to update boundaries before non-lin. treatment
+
+        %====================================================
+        % Treating non-linear term for the 2nd time
+        %====================================================
+
+        % Non-linear treatment:
         U = U .* (1 + Beta * dt * (1 + Gamma) .* U.^Delta) ...
             ./ ( 1 + Beta * dt * (U.^(2*Delta) + Gamma) );
 
-        time = time + dt;
-
-        % ----------------------------------------------------
-        % Enforce boundary values at new time level
-        % ----------------------------------------------------
-
+        % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
-            time, x0, Beta, Gamma, Delta);
-
+            time+2*dt, x0, Beta, Gamma, Delta);
     end
 
     RunTime(ih)          = toc;

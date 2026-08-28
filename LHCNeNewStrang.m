@@ -159,49 +159,102 @@ for ih = 1:1:Mh
 
     tic
 
+        %============================================================
+        % Initial Stage 1: Half step for first set of checktable
+        %                  with non-lin. treatment for all nodes
+        %============================================================
+
+        % First strang step:
         U = StrangOperatorStep(U, Beta, Gamma, Delta, dt/2);
 
+        % Diffusion term:
         U = ConstantNeighbourCalculator_forSubSet(first_set, U, Nx, Nz, ...
             eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
 
+        % Second strang step:
         U = StrangOperatorStep(U, Beta, Gamma, Delta, dt/2);
         
+        % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
             t0 + dt/2, x0, Beta, Gamma, Delta);
 
+        %============================================================
+        % Initial Stage 2: Full step for first set of checktable
+        %                  (pure diffusion)
+        %============================================================
+
+        % Diffusion term:
         U = ConstantNeighbourCalculator_forSubSet(second_set, U, Nx, Nz, ...
             ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
 
+        % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
             t0 + dt, x0, Beta, Gamma, Delta);
 
-    %while (time < Tsim)
-    for time = (t0+dt) : dt : tfin
+        %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    for time = t0+dt : dt : tfin-dt                   % TIME EVOLUTION LOOP
+                                                      % -------------------
         
+        %=========================================================
+        % Time-Loop Stage 1: Full step for first set of checktable
+        %                    with non-lin. treatment for all nodes
+        %=========================================================
+
+        % First strang step:
         U = StrangOperatorStep(U, Beta, Gamma, Delta, dt);
 
+        % Boundary update:
+        U = ApplyBoundaryConditions(U, Border, Node, ...
+            time, x0, Beta, Gamma, Delta);
+
+        % Diffusion term:
         U = ConstantNeighbourCalculator_forSubSet(first_set, U, Nx, Nz, ...
             ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
 
+        % Second strang step:
         U = StrangOperatorStep(U, Beta, Gamma, Delta, dt);
         
+        % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
             time + dt/2, x0, Beta, Gamma, Delta);
 
+        %==========================================================
+        % Time-Loop Stage 2: Full step for second set of checktable
+        %                    (pure diffusion)
+        %==========================================================
+
+        % Diffusion term:
         U = ConstantNeighbourCalculator_forSubSet(second_set, U, Nx, Nz, ...
             ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
 
+        % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
             time + dt, x0, Beta, Gamma, Delta);
-    end
 
+                                                      % -------------------
+    end                                               % TIME EVOLUTION LOOP
+    %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+    %====================================================
+    % Final Stage: Full step for second set of checktable
+    %              (pure diffusion)
+    %====================================================
+
+    % First strang step:
     U = StrangOperatorStep(U, Beta, Gamma, Delta, dt/2);
 
+    % Boundary update:
+    U = ApplyBoundaryConditions(U, Border, Node, ...
+            tfin, x0, Beta, Gamma, Delta);
+
+    % Diffusion term:
     U = ConstantNeighbourCalculator_forSubSet(first_set, U, Nx, Nz, ...
         eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
 
+    % Second strang step:
     U = StrangOperatorStep(U, Beta, Gamma, Delta, dt/2);
 
+    % Boundary update:
     U = ApplyBoundaryConditions(U, Border, Node, ...
             tfin, x0, Beta, Gamma, Delta);
 
