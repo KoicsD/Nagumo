@@ -77,8 +77,8 @@ Mh   = 18;               % Number of time-step refinements (for loop control)
 %========================================================
 
 Beta  = 1;
-Gamma = 0.1;
-Delta = 0.6;
+Gamma = 0.2;
+Delta = 1.6;
 
 %******************************************************************
 % 🧱 Material Property Selection
