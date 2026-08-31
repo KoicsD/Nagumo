@@ -79,7 +79,6 @@ U  = zeros(N,1);                  % Solution vector
 
 SchemeName = 'RK_Huta';
 [a, b, c] = ButcherTableau(SchemeName);
-Mh = Mh - 4;
 
 
 %******************************************************************
