@@ -33,15 +33,18 @@ end
 %% Classify Detected Files
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-schemeFamilies = {'CNe', 'LNe', 'CLQ', 'CLQ2', 'CLQ3', 'CpC', ...
+schemeFamilies = {'CNe', 'LNe2', 'LNe3', 'LNe4', 'CLQ', 'CLQ2', 'CLQ3', 'CLQ4', 'CpC', ...
     'OEHopscotch', 'LeapfrogHopscotch', 'ShiftedHopscotch', 'AsymShiftedHopscotch', ...
     'UPFD', 'Other'};
 
 familyFiles.CNe                     = {};
-familyFiles.LNe                     = {};
+familyFiles.LNe2                    = {};
+familyFiles.LNe3                    = {};
+familyFiles.LNe4                    = {};
 familyFiles.CLQ                     = {};
 familyFiles.CLQ2                    = {};
 familyFiles.CLQ3                    = {};
+familyFiles.CLQ4                    = {};
 familyFiles.CpC                     = {};
 familyFiles.OEHopscotch             = {};
 familyFiles.LeapfrogHopscotch       = {};
@@ -281,10 +284,13 @@ clf;
 hold on;
 
 categoryCounter.CNe                     = 0;
-categoryCounter.LNe                     = 0;
+categoryCounter.LNe2                    = 0;
+categoryCounter.LNe3                    = 0;
+categoryCounter.LNe4                    = 0;
 categoryCounter.CLQ                     = 0;
 categoryCounter.CLQ2                    = 0;
 categoryCounter.CLQ3                    = 0;
+categoryCounter.CLQ4                    = 0;
 categoryCounter.CpC                     = 0;
 categoryCounter.OEHopscotch             = 0;
 categoryCounter.LeapfrogHopscotch       = 0;
@@ -384,14 +390,20 @@ end
 
 function family = DetectFamily(fname)
 
-if startsWith(fname, 'CLQ3')
+if startsWith(fname, 'CLQ4')
+    family = 'CLQ4';
+elseif startsWith(fname, 'CLQ3')
     family = 'CLQ3';
 elseif startsWith(fname, 'CLQ2')
     family = 'CLQ2';
 elseif startsWith(fname, 'CLQ')
     family = 'CLQ';
+elseif startsWith(fname, 'LNe4')
+    family = 'LNe4';
+elseif startsWith(fname, 'LNe3')
+    family = 'LNe3';
 elseif startsWith(fname, 'LNe')
-    family = 'LNe';
+    family = 'LNe2';
 elseif startsWith(fname, 'CNe')
     family = 'CNe';
 elseif startsWith(fname, 'CpC')
