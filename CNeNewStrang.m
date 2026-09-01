@@ -157,8 +157,6 @@ for ih = 1:Mh
         U_Temp = ConstantNeighbourCalculator(U_Temp, Nx, Nz, ...
             ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
 
-        U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, time + dt, x0, Beta, Gamma, Delta);
-
         % ----------------------------------------------------
         % 3) Second Strang operator half-step
         % ----------------------------------------------------
