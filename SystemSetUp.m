@@ -76,7 +76,7 @@ Mh   = 20;               % Number of time-step refinements (for loop control)
 % Coefficients in Nagumo Equation
 %========================================================
 
-Beta  = 300;
+Beta  = 570;
 Gamma = 0.2;
 Delta = 1.6;
 
