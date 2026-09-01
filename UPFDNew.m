@@ -85,7 +85,6 @@ disp(['Start ' scriptName])
 %========================================================
 
 Tsim = tfin - t0;                 % Total simulation time interval
-Mh   = Mh + 2;                    % Number of time-step refinements
 
 %========================================================
 % Memory Allocation
