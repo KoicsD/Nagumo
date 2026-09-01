@@ -1,4 +1,4 @@
-function U = ApplyBoundaryConditions(U, Border, Node, time, x0, Beta, Gamma, Delta)
+function U = ApplyBoundaryConditions(U, Border, Node, time, y0, Beta, Gamma, Delta)
 % ApplyBoundaryConditions
 % ---------------------------------------------------------------
 % Updates Dirichlet boundary values for the Nagumo equation.
@@ -25,9 +25,9 @@ function U = ApplyBoundaryConditions(U, Border, Node, time, x0, Beta, Gamma, Del
 
     for k = 1:length(borderNodes)
         i   = borderNodes(k);
-        x_i = Node.coords(i, 1);
+        y_i = Node.coords(i, 2);
 
         U(i) = (Gamma / 2 * (1 + tanh(Sigma * Gamma * ...
-            (x_i - v * time - x0))))^(1 / Delta);
+            (y_i - v * time - y0))))^(1 / Delta);
     end
 end

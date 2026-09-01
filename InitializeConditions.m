@@ -30,7 +30,7 @@
 %% Section 1: The Function
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-function [U0] = InitializeConditions(t0, Node, x0, Nx, Nz, Beta, Gamma, Delta)
+function [U0] = InitializeConditions(t0, Node, y0, Nx, Nz, Beta, Gamma, Delta)
 
 %******************************************************************
 % Pre-allocation and Constant Computation
@@ -48,7 +48,7 @@ v     = ((1 + Delta - Gamma) * Kappa) / (2 * (1 + Delta));  % Speed of traveling
 %******************************************************************
 
 for i = 1:N
-    U0(i) = (Gamma / 2 * (1 + tanh(Sigma * Gamma * (Node.coords(i, 1) - v * t0 - x0)))).^(1 / Delta);
+    U0(i) = (Gamma / 2 * (1 + tanh(Sigma * Gamma * (Node.coords(i, 2) - v * t0 - y0)))).^(1 / Delta);
 end
 
 end

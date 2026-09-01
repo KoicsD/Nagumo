@@ -31,7 +31,7 @@
 %% Section 1: The Function
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-function [BenchMarkSolution] = ReferenceSolution(tfin, Node, x0, Nx, Nz, Beta, Gamma, Delta)
+function [BenchMarkSolution] = ReferenceSolution(tfin, Node, y0, Nx, Nz, Beta, Gamma, Delta)
 
 %******************************************************************
 % Pre-allocation and parameter computation
@@ -58,7 +58,7 @@ BenchMarkSolution = zeros(N, 1);
 
 for i = 1:N
     BenchMarkSolution(i) = (Gamma / 2 * (1 + tanh(Sigma * Gamma * ...
-        (Node.coords(i, 1) - v * tfin - x0)))).^(1 / Delta);
+        (Node.coords(i, 2) - v * tfin - y0)))).^(1 / Delta);
 end
 
 end
