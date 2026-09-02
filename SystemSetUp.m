@@ -70,7 +70,7 @@ x0 = 0.5;                % Initial location of the wave front or peak
 
 t0   = 0;                % Initial simulation time
 tfin = 0.03;              % Final simulation time
-Mh   = 20;               % Number of time-step refinements (for loop control)
+Mh   = 21;               % Number of time-step refinements (for loop control)
 
 %========================================================
 % Coefficients in Nagumo Equation
