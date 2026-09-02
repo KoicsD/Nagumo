@@ -76,9 +76,9 @@ Mh   = 21;               % Number of time-step refinements (for loop control)
 % Coefficients in Nagumo Equation
 %========================================================
 
-Beta  = 300;
+Beta  = 0.97;
 Gamma = 0.2;
-Delta = 1.6;
+Delta = 60.3;
 
 %******************************************************************
 % 🧱 Material Property Selection
