@@ -4,3 +4,7 @@
 *.fig
 *.png
 *.svg
+SavedFigs/
+SavedResults/
+*.zip
+.patch
