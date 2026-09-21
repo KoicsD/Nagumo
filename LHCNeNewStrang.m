@@ -176,7 +176,7 @@ for ih = 1:1:Mh
         
         % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
-            t0 + dt/2, x0, Beta, Gamma, Delta);
+            t0 + dt/2, BC);
 
         %============================================================
         % Initial Stage 2: Full step for first set of checktable
@@ -189,7 +189,7 @@ for ih = 1:1:Mh
 
         % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
-            t0 + dt, x0, Beta, Gamma, Delta);
+            t0 + dt, BC);
 
         %~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     for time = t0+dt : dt : tfin-dt                   % TIME EVOLUTION LOOP
@@ -205,7 +205,7 @@ for ih = 1:1:Mh
 
         % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
-            time, x0, Beta, Gamma, Delta);
+            time, BC);
 
         % Diffusion term:
         U = ConstantNeighbourCalculator_forSubSet(first_set, U, Nx, Nz, ...
@@ -216,7 +216,7 @@ for ih = 1:1:Mh
         
         % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
-            time + dt/2, x0, Beta, Gamma, Delta);
+            time + dt/2, BC);
 
         %==========================================================
         % Time-Loop Stage 2: Full step for second set of checktable
@@ -229,7 +229,7 @@ for ih = 1:1:Mh
 
         % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
-            time + dt, x0, Beta, Gamma, Delta);
+            time + dt, BC);
 
                                                       % -------------------
     end                                               % TIME EVOLUTION LOOP
@@ -245,7 +245,7 @@ for ih = 1:1:Mh
 
     % Boundary update:
     U = ApplyBoundaryConditions(U, Border, Node, ...
-            tfin, x0, Beta, Gamma, Delta);
+            tfin, BC);
 
     % Diffusion term:
     U = ConstantNeighbourCalculator_forSubSet(first_set, U, Nx, Nz, ...
@@ -256,7 +256,7 @@ for ih = 1:1:Mh
 
     % Boundary update:
     U = ApplyBoundaryConditions(U, Border, Node, ...
-            tfin, x0, Beta, Gamma, Delta);
+            tfin, BC);
 
     RunTime(ih)          = toc;
     MaxError(ih)         = max(abs(U - BenchMarkSolution));

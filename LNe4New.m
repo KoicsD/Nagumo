@@ -128,7 +128,7 @@ for ih = 1:Mh
         [U_Temp, a0] = ConstantNeighbourCalculator(U, Nx, Nz, ...
             ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
 
-        U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, time + dt, x0, Beta, Gamma, Delta);
+        U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, time + dt, BC);
 
         % ----------------------------------------------------
         % 📲 Stage 2: Linear Neighbour Correction
@@ -137,7 +137,7 @@ for ih = 1:Mh
         U_Temp = LinearNeighbourCalculator('FinalStage', U_Temp, U, a0, Nx, Nz, ... % 'FinalStage' only means: 
             ee, ee1, b, dt, Neb1, Neb2, Neb3, Neb4);                                %  no need of midpoint value
 
-        U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, time + dt, x0, Beta, Gamma, Delta);
+        U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, time + dt, BC);
 
         % ----------------------------------------------------
         % 📲 Stage 3: Linear Neighbour Correction
@@ -146,7 +146,7 @@ for ih = 1:Mh
         U_Temp = LinearNeighbourCalculator('FinalStage', U_Temp, U, a0, Nx, Nz, ... % 'FinalStage' only means: 
             ee, ee1, b, dt, Neb1, Neb2, Neb3, Neb4);                                %  no need of midpoint value
 
-        U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, time + dt, x0, Beta, Gamma, Delta);
+        U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, time + dt, BC);
 
         % ----------------------------------------------------
         % 📲 Stage 4: Final Linear Neighbour Correction
@@ -171,7 +171,7 @@ for ih = 1:Mh
         % 🔒 Dirichlet Boundary Condition Update
         % ----------------------------------------------------
 
-        U = ApplyBoundaryConditions(U, Border, Node, time, x0, Beta, Gamma, Delta);
+        U = ApplyBoundaryConditions(U, Border, Node, time, BC);
 
     end
 

@@ -20,8 +20,7 @@
 % as studied in our published work [Reference: xxxxxxxx, 2026].
 %
 % Objectives:
-%   1. Reproduce the analytical solution based on Eq. (xxxx) from
-%      the above reference.
+%   1. Calculate a high-precision reference solution using MATLAB ode15s.
 %
 %   2. Solve the equation numerically using different schemes for comparison.
 %
@@ -62,8 +61,6 @@ N  = Nx * Nz;            % Total number of grid points (nodes)
 dx = Lx / (Nx - 1);      % Spatial step size in x-direction
 dz = Lz / (Nz - 1);      % Spatial step size in z-direction
 
-x0 = 0.5;                % Initial location of the wave front or peak
-
 %========================================================
 % Time Interval Definition
 %========================================================
@@ -77,8 +74,17 @@ Mh   = 21;               % Number of time-step refinements (for loop control)
 %========================================================
 
 Beta  = 1;
-Gamma = 1.00;
-Delta = 2;
+Gamma = 0.5;
+Delta = 1;
+
+%========================================================
+% Reference Solution Precision
+%========================================================
+%
+% Precision defines the relative and absolute tolerances used by
+% ode15s when calculating the reference solution.
+
+Precision = 1e-12;
 
 %******************************************************************
 % 🧱 Material Property Selection
@@ -94,13 +100,15 @@ Delta = 2;
 % MeshGeneration function.
 %
 % 👉 MaterialOption = 1 is the default and matches the settings
-%     used to compute the reference (analytical) solution in Eq. (xxx).
+%     used to compute the reference .
 %
 % ⚠️ Changing this value will modify the material properties,
 %     and the reference solution may no longer be valid.
 
 MaterialOption = 1;
 % MaterialOption = 2;
+
+
 
 %%%% End of Section 1
 %% Section 2: Create the Mesh, Set the Initial Conditions, & Identify the Border
@@ -131,22 +139,6 @@ MaterialOption = 1;
 disp('✅ Mesh generated successfully.')
 
 %******************************************************************
-% CALL InitializeConditions Function
-%******************************************************************
-
-%========================================================
-% Set Initial Condition
-%========================================================
-%
-% InitializeConditions sets the starting state of the system (U at t0).
-%
-% Output:
-%   U0 : vector of initial values at each node (e.g. temperature or concentration)
-
-U0 = InitializeConditions(t0, Node, x0, Nx, Nz, Beta, Gamma, Delta);
-disp('✅ Initial conditions set.')
-
-%******************************************************************
 % CALL BorderIdentifier Function
 %******************************************************************
 
@@ -162,25 +154,66 @@ disp('✅ Initial conditions set.')
 [Border] = BorderIdentifier(Nx, Nz);
 disp('✅ Border nodes identified.')
 
+
+
+
+%******************************************************************
+% CALL DefineConditions Function
+%******************************************************************
+
+[BC, IC] = DefineConditions();  % direct function
+% [BC, IC] = UIDefineConditions();  % user-input
+
+disp('✅ Initial and Boundary conditions defined.');
+
+
+%========================================================
+% Check Initial-Boundary Condition Compatibility
+%========================================================
+
+Compatibility = CheckConditionCompatibility( ...
+    BC, IC, Border, Node, t0);
+
+EvaluateConditionCompatibility(Compatibility);
+
+
+%========================================================
+% Set Initial Condition
+%========================================================
+%
+% InitializeConditions sets the starting state of the system (U at t0).
+%
+% Output:
+%   U0 : vector of initial values at each node (e.g. temperature or concentration)
+
+U0 = InitializeConditions(Node, IC);
+disp('✅ Initial conditions set.')
+
+
 %%%% End of Section 2
 %% Section 3: Benchmark Solution
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %******************************************************************
-% CALL ReferenceSolution Function
+% CALL ReferenceSolutionode15s Function
 %******************************************************************
 
 %========================================================
-% Analytical (Benchmark) Solution
+% High-Precision Reference Solution
 %========================================================
 %
-% This function computes the analytical (benchmark) solution of the
-% Nagumo equation at the final time (tfin).
+% This function computes a high-precision reference solution of the
+% spatially discretized Nagumo equation using MATLAB ode15s.
+%
+% The treatment of the boundary conditions is determined from the
+% BC structure.
 %
 % Output:
-%   BenchMarkSolution : vector containing the exact solution at all nodes
+%   BenchMarkSolution : reference solution vector at t = tfin
 
-BenchMarkSolution = ReferenceSolution(tfin, Node, x0, Nx, Nz, Beta, Gamma, Delta);
+BenchMarkSolution = ReferenceSolutionode15s( ...
+    t0, tfin, U0, M1, Node, Border, BC, Beta, Gamma, Delta, Precision);
+
 disp('✅ Reference solution computed.')
 
 %******************************************************************
@@ -290,8 +323,8 @@ end
 %******************************************************************
 
 save(fullfile(outputFolder, 'DataForNumericalMethods.mat'),  ...
-    'Border', 'Node', 'x0', 'Nx', 'Nz', 'N', ...
-    'Beta', 'Gamma', 'Delta', 'tfin', 't0', 'Mh', ...
+    'Border', 'Node', 'BC', 'IC', 'Nx', 'Nz', 'N', ...
+    'Beta', 'Gamma', 'Delta', 'tfin', 't0', 'Mh', 'Precision', ...
     'U0', 'M1', 'StiffRatio', 'dtMAX', 'BenchMarkSolution')
 
 %******************************************************************

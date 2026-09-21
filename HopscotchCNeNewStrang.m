@@ -185,7 +185,7 @@ for ih = 1:1:Mh
         % ----------------------------------------------------
 
         U = ApplyBoundaryConditions(U, Border, Node, ...
-            time + dt/2, x0, Beta, Gamma, Delta);
+            time + dt/2, BC);
 
         % ----------------------------------------------------
         % 2) Diffusion term: full-step using Hopscotch CNe-CNe
@@ -201,7 +201,7 @@ for ih = 1:1:Mh
         % ----------------------------------------------------
 
         U = ApplyBoundaryConditions(U, Border, Node, ...
-            time + dt, x0, Beta, Gamma, Delta);
+            time + dt, BC);
 
         % ----------------------------------------------------
         % Stage B: CNe update for second checkerboard group
@@ -215,7 +215,7 @@ for ih = 1:1:Mh
         % ----------------------------------------------------
 
 %         U = ApplyBoundaryConditions(U, Border, Node, ...
-%             time + dt, x0, Beta, Gamma, Delta);
+%             time + dt, BC);
 
         % ----------------------------------------------------
         % 3) Nonlinear term: Second Strang operator half-step
@@ -233,8 +233,7 @@ for ih = 1:1:Mh
         % Enforce boundary values at new time level
         % ----------------------------------------------------
 
-        U = ApplyBoundaryConditions(U, Border, Node, ...
-            time, x0, Beta, Gamma, Delta);
+        U = ApplyBoundaryConditions(U, Border, Node, time, BC);
 
     end
 

@@ -153,7 +153,7 @@ for ih = 1:Mh
             eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
 
         U_Half = ApplyBoundaryConditions(U_Half, Border, Node, ...
-            time + dt/2, x0, Beta, Gamma, Delta);
+            time + dt/2, BC);
 
         % ----------------------------------------------------
         % Stage 2: Constant Neighbour Full-Step Corrector
@@ -163,7 +163,7 @@ for ih = 1:Mh
             ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
 
         U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, ...
-            time + dt, x0, Beta, Gamma, Delta);
+            time + dt, BC);
 
         % ----------------------------------------------------
         % 3) Nonlinear term: Second Strang operator half-step
@@ -182,7 +182,7 @@ for ih = 1:Mh
         % ----------------------------------------------------
 
         U = ApplyBoundaryConditions(U, Border, Node, ...
-            time, x0, Beta, Gamma, Delta);
+            time, BC);
 
     end
 

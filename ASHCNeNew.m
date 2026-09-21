@@ -179,8 +179,7 @@ for ih = 1:1:Mh
         U = ConstantNeighbourCalculator_forSubSet(odd_nodes, U, Nx, Nz, ...
             eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
 
-        U = ApplyBoundaryConditions(U, Border, Node, ...
-            time+dt/2, x0, Beta, Gamma, Delta);
+        U = ApplyBoundaryConditions(U, Border, Node, time+dt/2, BC);
 
         %====================================================
         % Diffusion Stage 2: Full step for even nodes
@@ -190,8 +189,7 @@ for ih = 1:1:Mh
         U = ConstantNeighbourCalculator_forSubSet(even_nodes, U, Nx, Nz, ...
             ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
 
-        U = ApplyBoundaryConditions(U, Border, Node, ...
-            time+dt, x0, Beta, Gamma, Delta);
+        U = ApplyBoundaryConditions(U, Border, Node, time+dt, BC);
 
         %====================================================
         % Diffusion Stage 3: Half step for odd nodes
@@ -209,8 +207,7 @@ for ih = 1:1:Mh
             .* ( U.^(-Delta) - 1 ) ...
             ).^(1/Delta);
 
-        U = ApplyBoundaryConditions(U, Border, Node, ...
-            time + dt, x0, Beta, Gamma, Delta);
+        U = ApplyBoundaryConditions(U, Border, Node, time + dt, BC);
 
         time = time + dt;
     end

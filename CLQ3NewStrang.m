@@ -120,7 +120,7 @@ for ih = 1:Mh
         [U_Temp, a0] = ConstantNeighbourCalculator(U, Nx, Nz, ...
             ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
 
-        U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, time + dt, x0, Beta, Gamma, Delta);
+        U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, time + dt, BC);
 
         % ----------------------------------------------------
         % 📲 Stage 2: Linear Neighbour Correction
@@ -129,8 +129,8 @@ for ih = 1:Mh
         [U_Temp, Umid] = LinearNeighbourCalculator('intermediateStage', U_Temp, U, a0, Nx, Nz, ...
             ee, ee1, emid, emid1, b, dt, Neb1, Neb2, Neb3, Neb4);
 
-        Umid = ApplyBoundaryConditions(Umid, Border, Node, time + dt/2, x0, Beta, Gamma, Delta);
-        U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, time + dt, x0, Beta, Gamma, Delta);
+        Umid = ApplyBoundaryConditions(Umid, Border, Node, time + dt/2, BC);
+        U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, time + dt, BC);
 
         % ----------------------------------------------------
         % 📲 Stage 3: First Quadratic Neighbour Correction
@@ -139,8 +139,8 @@ for ih = 1:Mh
         [U_Temp, Umid] = QuadraticNeighbourCalculator('intermediateStage', Umid, U_Temp, U, a0, Nx, Nz, ...
             ee, ee1, emid, emid1, b, dt, Neb1, Neb2, Neb3, Neb4);
 
-        Umid = ApplyBoundaryConditions(Umid, Border, Node, time + dt/2, x0, Beta, Gamma, Delta);
-        U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, time + dt, x0, Beta, Gamma, Delta);
+        Umid = ApplyBoundaryConditions(Umid, Border, Node, time + dt/2, BC);
+        U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, time + dt, BC);
 
         % ----------------------------------------------------
         % 📲 Stage 4: Second Quadratic Neighbour Correction
@@ -149,8 +149,8 @@ for ih = 1:Mh
         [U_Temp, Umid] = QuadraticNeighbourCalculator('intermediateStage', Umid, U_Temp, U, a0, Nx, Nz, ...
             ee, ee1, emid, emid1, b, dt, Neb1, Neb2, Neb3, Neb4);
 
-        Umid = ApplyBoundaryConditions(Umid, Border, Node, time + dt/2, x0, Beta, Gamma, Delta);
-        U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, time + dt, x0, Beta, Gamma, Delta);
+        Umid = ApplyBoundaryConditions(Umid, Border, Node, time + dt/2, BC);
+        U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, time + dt, BC);
 
         % ----------------------------------------------------
         % 📲 Stage 5: Final Quadratic Neighbour Correction
@@ -171,7 +171,7 @@ for ih = 1:Mh
         % 🔒 Dirichlet Boundary Condition Update
         % ----------------------------------------------------
 
-        U = ApplyBoundaryConditions(U, Border, Node, time, x0, Beta, Gamma, Delta);
+        U = ApplyBoundaryConditions(U, Border, Node, time, BC);
 
     end
     RunTime(ih)  = toc;

@@ -176,7 +176,7 @@ for ih = 2:1:Mh  %from 2 because dt = tsim means no sens for this method
 
         % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
-            time + 0.5*dt, x0, Beta, Gamma, Delta);
+            time + 0.5*dt, BC);
 
         % ----------------------------------------------------
         % Stage 2: Full step for even nodes (linear diffusion)
@@ -188,7 +188,7 @@ for ih = 2:1:Mh  %from 2 because dt = tsim means no sens for this method
 
         % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
-            time + dt, x0, Beta, Gamma, Delta);
+            time + dt, BC);
 
         % ----------------------------------------------------
         % Stage 3: Full step for odd nodes (with non-linearity for all nodes)
@@ -199,7 +199,7 @@ for ih = 2:1:Mh  %from 2 because dt = tsim means no sens for this method
 
         % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
-            time + dt, x0, Beta, Gamma, Delta);
+            time + dt, BC);
 
         % Diffusion term:
         U = ConstantNeighbourCalculator_forSubSet(odd_nodes, U, Nx, Nz, ...
@@ -210,7 +210,7 @@ for ih = 2:1:Mh  %from 2 because dt = tsim means no sens for this method
 
         % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
-            time + 1.5*dt, x0, Beta, Gamma, Delta);
+            time + 1.5*dt, BC);
 
         % ----------------------------------------------------
         % Stage 4: Full step for even nodes (linear diffusion)
@@ -222,7 +222,7 @@ for ih = 2:1:Mh  %from 2 because dt = tsim means no sens for this method
 
         % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
-            time + 2*dt, x0, Beta, Gamma, Delta);
+            time + 2*dt, BC);
 
         % ----------------------------------------------------
         % Stage 5: Half step for odd nodes (with non-linearity for all nodes)
@@ -233,7 +233,7 @@ for ih = 2:1:Mh  %from 2 because dt = tsim means no sens for this method
 
         % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
-            time + 2*dt, x0, Beta, Gamma, Delta);
+            time + 2*dt, BC);
 
         % Diffusion term:
         U = ConstantNeighbourCalculator_forSubSet(odd_nodes, U, Nx, Nz, ...
@@ -244,7 +244,7 @@ for ih = 2:1:Mh  %from 2 because dt = tsim means no sens for this method
 
         % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
-            time + 2*dt, x0, Beta, Gamma, Delta);
+            time + 2*dt, BC);
     end
 
     RunTime(ih)          = toc;

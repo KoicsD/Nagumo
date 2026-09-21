@@ -162,7 +162,7 @@ for ih = 1:Mh
             b, Neb1, Neb2, Neb3, Neb4);
 
         U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, ...
-            time + dt, x0, Beta, Gamma, Delta);
+            time + dt, BC);
 
         % ----------------------------------------------------
         % 3) Second Strang operator half-step
@@ -180,8 +180,7 @@ for ih = 1:Mh
         % Enforce boundary values at new time level
         % ----------------------------------------------------
 
-        U = ApplyBoundaryConditions(U, Border, Node, time, ...
-            x0, Beta, Gamma, Delta);
+        U = ApplyBoundaryConditions(U, Border, Node, time, BC);
 
     end
 

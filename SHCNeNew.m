@@ -167,7 +167,7 @@ for ih = 2:1:Mh  % from 2 because dt = tsim means no sense for this method
 
         % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
-            time+0.5*dt, x0, Beta, Gamma, Delta);
+            time+0.5*dt, BC);
 
         %====================================================
         % Diffusion Stage 2: Full step for even nodes
@@ -191,7 +191,7 @@ for ih = 2:1:Mh  % from 2 because dt = tsim means no sense for this method
 
         % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
-            time+dt, x0, Beta, Gamma, Delta);
+            time+dt, BC);
 
         %====================================================
         % Diffusin Stage 3: Full step odd nodes
@@ -203,7 +203,7 @@ for ih = 2:1:Mh  % from 2 because dt = tsim means no sense for this method
 
         % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
-            time+1.5*dt, x0, Beta, Gamma, Delta);
+            time+1.5*dt, BC);
 
         %====================================================
         % Diffusion Stage 4: Full step for even nodes
@@ -215,7 +215,7 @@ for ih = 2:1:Mh  % from 2 because dt = tsim means no sense for this method
 
         % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
-            time+2*dt, x0, Beta, Gamma, Delta);
+            time+2*dt, BC);
 
         %====================================================
         % Diffusion Stage 5: Half step for odd nodes
@@ -239,7 +239,7 @@ for ih = 2:1:Mh  % from 2 because dt = tsim means no sense for this method
 
         % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
-            time+2*dt, x0, Beta, Gamma, Delta);
+            time+2*dt, BC);
     end
 
     RunTime(ih)          = toc;

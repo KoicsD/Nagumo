@@ -215,8 +215,7 @@ for ih = 1:Mh
         % Dirichlet Boundary Condition Update
         % ----------------------------------------------------
 
-        U = ApplyBoundaryConditions(U, Border, Node, time, ...
-            x0, Beta, Gamma, Delta);
+        U = ApplyBoundaryConditions(U, Border, Node, time, BC);
 
     end
 

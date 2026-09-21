@@ -1,55 +1,117 @@
 %% Section 0: General Information
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Authors : Endre Kovács & Mahmoud Saleh                         %%%
-% Date    : 27.01.2026                                           %%%
+% Date    : 05.09.2026                                           %%%
 % Contact : kendre01@gmail.com & mhmodsalh84@gmail.com           %%%
 %******************************************************************
 %%%                Condition Initializer Function                %%%
 %******************************************************************
+%
 % DESCRIPTION:
 %
-% This function sets the initial condition (U0) at time t0 for all grid
-% nodes in the computational domain. The analytical form is based on the
-% traveling wave solution of the Nagumo equation.
+% This function initializes the solution vector U0 by evaluating
+% the prescribed initial-condition formula at every computational
+% node.
+%
+% The ordering of U0 follows exactly the ordering already defined
+% in Node.coords.
+%
+% For the rectangular computational domain:
+%
+%   - The upper-left corner is the origin.
+%   - The x-coordinate increases from left to right.
+%   - The z-coordinate increases from top to bottom.
+%   - Nodes are numbered from left to right along each row and
+%     then continue on the following row.
+%
+% Therefore:
+%
+%       U0(i)
+%
+% corresponds directly to:
+%
+%       Node.coords(i,:)
 %
 %******************************************************************
-% INPUTS:
-%   t0      : Initial simulation time
-%   Node    : Structure containing node coordinates (Node.coords)
-%   x0      : Initial wavefront location
-%   Nx      : Number of nodes along the x-direction
-%   Nz      : Number of nodes along the z-direction
-%   Beta    : Parameter in Nagumo equation
-%   Gamma   : Parameter in Nagumo equation
-%   Delta   : Parameter in Nagumo equation
 %
-% OUTPUTS:
-%   U0      : Column vector containing initial condition values at each node
+% INPUTS:
+%
+%   Node
+%       Structure containing the coordinates of all computational
+%       nodes:
+%
+%           Node.coords(:,1) = x-coordinate
+%           Node.coords(:,2) = z-coordinate
+%
+%
+%   IC
+%       Structure containing the prescribed initial-condition
+%       formula:
+%
+%           IC.Formula(x,z)
+%
+%
+% OUTPUT:
+%
+%   U0
+%       Column vector containing the initial-condition value at
+%       every computational node.
 %
 %%% End of Section 0
+
+
 %% Section 1: The Function
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-function [U0] = InitializeConditions(t0, Node, x0, Nx, Nz, Beta, Gamma, Delta)
+function U0 = InitializeConditions(Node, IC)
+
 
 %******************************************************************
-% Pre-allocation and Constant Computation
+% Pre-allocation
 %******************************************************************
 
-N   = Nx * Nz;
-U0  = zeros(N,1);
+%========================================================
+% Number of Computational Nodes
+%========================================================
 
-Kappa = sqrt(4 * Beta * (1 + Delta));
-Sigma = (Kappa * Delta) / (4 * (1 + Delta));
-v     = ((1 + Delta - Gamma) * Kappa) / (2 * (1 + Delta));  % Speed of traveling wave
+N = size(Node.coords, 1);
+
+
+%========================================================
+% Initialize Solution Vector
+%========================================================
+
+U0 = zeros(N,1);
+
 
 %******************************************************************
-% Set the Initial Conditions
+% Set Initial Conditions
 %******************************************************************
+
+%========================================================
+% Evaluate Initial Condition at Every Node
+%========================================================
 
 for i = 1:N
-    U0(i) = (Gamma / 2 * (1 + tanh(Sigma * Gamma * (Node.coords(i, 1) - v * t0 - x0)))).^(1 / Delta);
-end
+
+    %-----------------------------------------------------
+    % Coordinates of Node i
+    %-----------------------------------------------------
+
+    x = Node.coords(i,1);
+
+    z = Node.coords(i,2);
+
+
+    %-----------------------------------------------------
+    % Initial-Condition Value at Node i
+    %-----------------------------------------------------
+
+    U0(i) = IC.Formula(x,z);
 
 end
+
+
 %%% End of Section 1
+
+end

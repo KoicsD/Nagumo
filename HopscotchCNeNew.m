@@ -188,7 +188,7 @@ for ih = 1:1:Mh
         % Boundary condition update between checkboard group handling
         % ----------------------------------------------------
 
-        U = ApplyBoundaryConditions(U, Border, Node, time + dt, x0, Beta, Gamma, Delta);
+        U = ApplyBoundaryConditions(U, Border, Node, time + dt, BC);
 
         % ----------------------------------------------------
         % Stage B: CNe update for second checkerboard group
@@ -212,8 +212,7 @@ for ih = 1:1:Mh
         % Enforce boundary values at new time level
         % ----------------------------------------------------
 
-        U = ApplyBoundaryConditions(U, Border, Node, ...
-            time, x0, Beta, Gamma, Delta);
+        U = ApplyBoundaryConditions(U, Border, Node, time, BC);
 
     end
 

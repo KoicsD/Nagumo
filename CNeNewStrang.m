@@ -173,7 +173,7 @@ for ih = 1:Mh
         % Enforce boundary values at new time level
         % ----------------------------------------------------
 
-        U = ApplyBoundaryConditions(U, Border, Node, time, x0, Beta, Gamma, Delta);
+        U = ApplyBoundaryConditions(U, Border, Node, time, BC);
 
 
     end

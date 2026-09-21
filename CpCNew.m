@@ -156,7 +156,7 @@ for ih = 1:1:Mh
         % ----------------------------------------------------
 
         U_Temp = ApplyBoundaryConditions(U_Temp, Border, Node, ...
-            time + dt/2, x0, Beta, Gamma, Delta);
+            time + dt/2, BC);
 
         % ----------------------------------------------------
         % 📲 Stage 2: Full-step CpC correction
@@ -181,7 +181,7 @@ for ih = 1:1:Mh
         % ----------------------------------------------------
 
         U = ApplyBoundaryConditions(U, Border, Node, ...
-            time, x0, Beta, Gamma, Delta);
+            time, BC);
 
     end
 
