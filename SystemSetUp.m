@@ -73,9 +73,9 @@ Mh   = 21;               % Number of time-step refinements (for loop control)
 % Coefficients in Nagumo Equation
 %========================================================
 
-Beta  = 1;
-Gamma = 0.5;
-Delta = 1;
+Beta = 140;
+Gamma = 0.4665;
+Delta = 1.1;
 
 %========================================================
 % Reference Solution Precision
@@ -161,7 +161,7 @@ disp('✅ Border nodes identified.')
 % CALL DefineConditions Function
 %******************************************************************
 
-[BC, IC] = DefineConditions();  % direct function
+[BC, IC] = DefineConditions();  % hard-coded function
 % [BC, IC] = UIDefineConditions();  % user-input
 
 disp('✅ Initial and Boundary conditions defined.');

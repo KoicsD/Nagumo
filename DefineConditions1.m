@@ -1,0 +1,38 @@
+function [BC, IC] = DefineConditions1()
+% Initial value problem with initial function above 0.4665
+
+    boundaryNames = {'Left', 'Right', 'Upper', 'Lower', 'Corners'};
+
+    for boundary = boundaryNames
+        BC.(boundary{1}).Type = 'Neumann';
+        BC.(boundary{1}).Formula = @(t,x,z) 0;
+    end
+
+    IC.Formula = @(x,z) -0.8334*sin(2*pi*(x+z+0.4))./(2*pi*(x+z+0.4))+0.75;
+    % IC.Formula = @(x,z) 0.5 ./ (1 + exp(20*(x+z-1))) + 0.5;
+
+    %========================================================
+    % Show selected boundary-condition types
+    %========================================================
+    
+    fprintf('============================================================\n');
+    fprintf('                    CONDITIONS DEFINED\n');
+    fprintf('============================================================\n');
+    fprintf('\n');
+    
+    for i = 1:length(boundaryNames)
+    
+        boundary = boundaryNames{i};
+    
+        fprintf('%-8s : %s\n', ...
+            boundary, BC.(boundary).Type);
+    
+    end
+    
+    fprintf('\n');
+    fprintf('Initial-condition formula successfully defined.\n');
+    fprintf('\n');
+    fprintf('Initial and boundary conditions completed successfully.\n');
+    fprintf('============================================================\n');
+
+end
