@@ -146,7 +146,6 @@ for ih = 1:1:Mh
     % 🔧 Initialization for Time Integration
     %========================================================
 
-    time        = 0;              % Physical time
     U           = U0;             % Initial condition
 
     %========================================================
@@ -155,21 +154,7 @@ for ih = 1:1:Mh
 
     tic
 
-    while (time < Tsim)
-
-        % ----------------------------------------------------
-        % Adjust time-step to avoid exceeding final time
-        % ----------------------------------------------------
-
-        if (Tsim - time) <= dt
-
-            dt = min(dt, Tsim - time);
-
-           dt_half    = dt / 2;
-
-            [bh, eeh, ee1h] = ParametersCalculator(M1, N, dt_half);
-
-        end
+    for time = t0 : dt : tfin-dt
    
         %====================================================
         % Diffusion Stage 1: Half step for odd nodes
@@ -212,8 +197,7 @@ for ih = 1:1:Mh
         U = ApplyBoundaryConditions(U, Border, Node, ...
             time + dt, x0, Beta, Gamma, Delta);
 
-        time = time + dt;
-    end
+    end % for time = t0 : dt : tfin-dt
 
     RunTime(ih)          = toc;
     MaxError(ih)         = max(abs(U - BenchMarkSolution));
