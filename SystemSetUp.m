@@ -386,7 +386,7 @@ axis([0 Lx 0 Lz 0 Gamma^(1/Delta)]);
 view(-45, 30);
 
 %%%% End of Section 6
-% Section 7: Run Numerical Solver Scripts
+%% Section 7: Run Numerical Solver Scripts
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %******************************************************************
