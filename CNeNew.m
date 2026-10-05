@@ -220,9 +220,15 @@ for ih = 1:1:Mh
 
     end
 
-    RunTime(ih)  = toc;
-    MaxError(ih) = max(abs(U - BenchMarkSolution));
-    RelativeMaxError(ih) = MaxError(ih) / max(abs(BenchMarkSolution - U0));
+    RunTime(ih)          = toc;
+    Error_array          = U - BenchMarkSolution;
+    Change_array         = BenchMarkSolution - U0;
+    RelErr_array         = Error_array ./ Change_array;
+    MaxError(ih)         = max(abs(Error_array));
+    RelativeMaxError(ih) = MaxError(ih) / max(abs(Change_array));
+    figure(1); PlotMathFunction(U, Node, Nx, Nz); title('Algorithmic Output')
+    figure(2); PlotMathFunction(Error_array, Node, Nx, Nz); title('Absolute Error')
+    figure(3); PlotMathFunction(RelErr_array, Node, Nx, Nz); title('Local Relative Error')
 
 end
 
@@ -237,6 +243,7 @@ disp(['End ' scriptName])
 % 📈 Convergence Plot
 %******************************************************************
 
+close all
 figure(1)
 plot(dt_values, MaxError, ':O', 'LineWidth', 2)
 xlabel('Time Step Size \Deltat')

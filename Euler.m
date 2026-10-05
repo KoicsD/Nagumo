@@ -27,6 +27,7 @@ load myFile
 
 dt_values = zeros(Mh,1);          % Time step sizes
 MaxError  = zeros(Mh,1);          % Max error at each refinement
+RelativeMaxError = zeros(Mh,1);   % Relative error at each refinement
 RunTime   = zeros(Mh,1);          % Runtime tracking
 Tsim = tfin - t0;                 % Total simulation time interval
 
@@ -133,7 +134,15 @@ for ih=1:1:Mh    % Mh: Number of time step sizes
 
     RunTime(ih) = toc;  % Record elapsed time for this simulation
 
-    MaxError(ih, 1) = max(abs(U - BenchMarkSolution));
+    RunTime(ih)          = toc;
+    Error_array          = U - BenchMarkSolution;
+    Change_array         = BenchMarkSolution - U0;
+    RelErr_array         = Error_array ./ Change_array;
+    MaxError(ih)         = max(abs(Error_array));
+    RelativeMaxError(ih) = MaxError(ih) / max(abs(Change_array));
+    figure(1); PlotMathFunction(U, Node, Nx, Nz); title('Algorithmic Output')
+    figure(2); PlotMathFunction(Error_array, Node, Nx, Nz); title('Absolute Error')
+    figure(3); PlotMathFunction(RelErr_array, Node, Nx, Nz); title('Local Relative Error')
 
 end
 
@@ -141,6 +150,7 @@ save Euler
 disp('End Explicit Euler')
 
 
+close all
 figure(1)
 
 plot(dt_values(:),MaxError(:),':O', 'LineWidth', 2)
