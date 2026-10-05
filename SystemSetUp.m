@@ -161,7 +161,7 @@ disp('✅ Border nodes identified.')
 % CALL DefineConditions Function
 %******************************************************************
 
-[BC, IC] = DefineConditions1();  % hard-coded function
+[BC, IC] = DefineConditions2();  % hard-coded function
 % [BC, IC] = UIDefineConditions();  % user-input
 
 disp('✅ Initial and Boundary conditions defined.');
@@ -360,7 +360,7 @@ U0_matrix = reshape(U0, Nx, Nz);
 figure('Name', 'Initial Condition u(x,y,0)', 'Color', 'w');
 PlotMathFunction(U0, Node, Nx, Nz)
 title('Initial Condition u(x, y, 0)', 'FontWeight', 'bold');
-axis([0 Lx 0 Lz Gamma^(1/Delta) 1]);
+axis([0 Lx 0 Lz 0 Gamma^(1/Delta)]);
 view(-45, 30);
 
 %========================================================
@@ -370,7 +370,7 @@ view(-45, 30);
 figure('Name', 'Reference Solution u(x,y,t_{fin})', 'Color', 'w');
 PlotMathFunction(BenchMarkSolution, Node, Nx, Nz)
 title('Reference Solution at Final Time t_{fin}', 'FontWeight', 'bold');
-axis([0 Lx 0 Lz Gamma^(1/Delta) 1]);
+axis([0 Lx 0 Lz 0 Gamma^(1/Delta)]);
 view(-45, 30);
 
 %%%% End of Section 6
