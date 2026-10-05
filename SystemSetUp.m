@@ -54,9 +54,9 @@ delete(findall(0, 'Type', 'figure'));
 %========================================================
 
 Lx = 1;                  % Length of the domain in x-direction
-Lz = 1;                  % Length of the domain in z-direction
+Lz = 0.1;                  % Length of the domain in z-direction
 Nx = 101;                % Number of grid points along x
-Nz = 101;                % Number of grid points along z
+Nz = 11;                % Number of grid points along z
 N  = Nx * Nz;            % Total number of grid points (nodes)
 dx = Lx / (Nx - 1);      % Spatial step size in x-direction
 dz = Lz / (Nz - 1);      % Spatial step size in z-direction
@@ -67,7 +67,7 @@ dz = Lz / (Nz - 1);      % Spatial step size in z-direction
 
 t0   = 0;                % Initial simulation time
 tfin = 0.03;              % Final simulation time
-Mh   = 21;               % Number of time-step refinements (for loop control)
+Mh   = 17;               % Number of time-step refinements (for loop control)
 
 %========================================================
 % Coefficients in Nagumo Equation
@@ -161,7 +161,7 @@ disp('✅ Border nodes identified.')
 % CALL DefineConditions Function
 %******************************************************************
 
-[BC, IC] = DefineConditions();  % hard-coded function
+[BC, IC] = DefineConditions1();  % hard-coded function
 % [BC, IC] = UIDefineConditions();  % user-input
 
 disp('✅ Initial and Boundary conditions defined.');
@@ -360,7 +360,7 @@ U0_matrix = reshape(U0, Nx, Nz);
 figure('Name', 'Initial Condition u(x,y,0)', 'Color', 'w');
 PlotMathFunction(U0, Node, Nx, Nz)
 title('Initial Condition u(x, y, 0)', 'FontWeight', 'bold');
-axis([0 Lx 0 Lz 0 1]);
+axis([0 Lx 0 Lz Gamma^(1/Delta) 1]);
 view(-45, 30);
 
 %========================================================
@@ -370,7 +370,7 @@ view(-45, 30);
 figure('Name', 'Reference Solution u(x,y,t_{fin})', 'Color', 'w');
 PlotMathFunction(BenchMarkSolution, Node, Nx, Nz)
 title('Reference Solution at Final Time t_{fin}', 'FontWeight', 'bold');
-axis([0 Lx 0 Lz 0 1]);
+axis([0 Lx 0 Lz Gamma^(1/Delta) 1]);
 view(-45, 30);
 
 %%%% End of Section 6
