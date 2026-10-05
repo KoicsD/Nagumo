@@ -358,31 +358,19 @@ U0_matrix = reshape(U0, Nx, Nz);
 %========================================================
 
 figure('Name', 'Initial Condition u(x,y,0)', 'Color', 'w');
-surf(X, Y, U0_matrix, 'EdgeColor', 'none');
-xlabel('x');
-ylabel('y');
-zlabel('u');
+PlotMathFunction(U0, Node, Nx, Nz)
 title('Initial Condition u(x, y, 0)', 'FontWeight', 'bold');
-colormap(turbo);
-colorbar;
-axis([0 Lx 0 Lz 0 Gamma^(1/Delta)]);
+axis([0 Lx 0 Lz 0 1]);
 view(-45, 30);
 
 %========================================================
 % Plot Reference Solution at Final Time
 %========================================================
 
-U_exact = reshape(BenchMarkSolution, Nx, Nz);
-
 figure('Name', 'Reference Solution u(x,y,t_{fin})', 'Color', 'w');
-surf(X, Y, U_exact, 'EdgeColor', 'none');
-xlabel('x');
-ylabel('y');
-zlabel('u');
+PlotMathFunction(BenchMarkSolution, Node, Nx, Nz)
 title('Reference Solution at Final Time t_{fin}', 'FontWeight', 'bold');
-colormap(turbo);
-colorbar;
-axis([0 Lx 0 Lz 0 Gamma^(1/Delta)]);
+axis([0 Lx 0 Lz 0 1]);
 view(-45, 30);
 
 %%%% End of Section 6
