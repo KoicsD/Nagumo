@@ -69,7 +69,6 @@ RelativeMaxError = zeros(Mh,1);          % Relative Maximum error at final time
 RunTime          = zeros(Mh,1);          % Runtime for each refinement
 
 U  = zeros(N,1);                  % Solution vector
-Mh = Mh - 4;
 
 %%% End of Section 1
 

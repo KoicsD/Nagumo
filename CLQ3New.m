@@ -73,8 +73,6 @@ RunTime          = zeros(Mh,1);          % Runtime for each refinement
 
 U  = zeros(N,1);                  % Solution vecto
 
-Mh = Mh - 4;
-
 %%% End of Section 1
 
 %% 🚀 Section 2: CLQ3 Scheme
