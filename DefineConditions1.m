@@ -1,5 +1,5 @@
 function [BC, IC] = DefineConditions1()
-% Initial value problem with initial function above 0.4665
+% Initial value problem with initial function above 0.5
 
     boundaryNames = {'Left', 'Right', 'Upper', 'Lower', 'Corners'};
 
@@ -9,7 +9,7 @@ function [BC, IC] = DefineConditions1()
     end
 
     IC.Formula = @(x,z) -0.8334*sin(2*pi*(x+z+0.4))./(2*pi*(x+z+0.4))+0.75;
-    % IC.Formula = @(x,z) 0.5 ./ (1 + exp(20*(x+z-1))) + 0.5;
+    % IC.Formula = @(x,z) 0.5 ./ (1 + exp(20*(x-0.5))) + 0.5;
 
     %========================================================
     % Show selected boundary-condition types

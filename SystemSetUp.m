@@ -54,9 +54,9 @@ delete(findall(0, 'Type', 'figure'));
 %========================================================
 
 Lx = 1;                  % Length of the domain in x-direction
-Lz = 1;                  % Length of the domain in z-direction
-Nx = 101;                % Number of grid points along x
-Nz = 101;                % Number of grid points along z
+Lz = 0.003;              % Length of the domain in z-direction
+Nx = 1001;               % Number of grid points along x
+Nz = 3;                  % Number of grid points along z
 N  = Nx * Nz;            % Total number of grid points (nodes)
 dx = Lx / (Nx - 1);      % Spatial step size in x-direction
 dz = Lz / (Nz - 1);      % Spatial step size in z-direction
@@ -73,9 +73,9 @@ Mh   = 21;               % Number of time-step refinements (for loop control)
 % Coefficients in Nagumo Equation
 %========================================================
 
-Beta = 140;
-Gamma = 0.4665;
-Delta = 1.1;
+Beta = 14;
+Delta = 1.2;
+Gamma = 0.5 ^ Delta;
 
 %========================================================
 % Reference Solution Precision
