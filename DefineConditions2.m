@@ -9,7 +9,7 @@ function [BC, IC] = DefineConditions2()
     end
 
     IC.Formula = @(x,z) +0.8334*sin(2*pi*(x+z+0.4))./(2*pi*(x+z+0.4))+0.25;
-    % IC.Formula = @(x,z) 0.5 ./ (1 + exp(20*(x-0.5)));
+    % IC.Formula = @(x,z) 0.5 ./ (1 + exp(40*(x-0.5)));
 
     %========================================================
     % Show selected boundary-condition types
