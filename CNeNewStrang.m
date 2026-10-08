@@ -146,7 +146,8 @@ for ih = 1:Mh
         % 1) Nonlinear term, First Strang operator half-step
         % ----------------------------------------------------
 
-        U_Temp = StrangOperatorStep(U, Beta, Gamma, Delta, dt);
+        Ud = U .^Delta;
+        U_Temp = U ./ (Ud + exp(Delta * Beta * dt * (Gamma - Ud) / 2) .* (1 - Ud)) .^(1/Delta);
 
 
         % ----------------------------------------------------
@@ -160,7 +161,8 @@ for ih = 1:Mh
         % 3) Second Strang operator half-step
         % ----------------------------------------------------
 
-        U = StrangOperatorStep(U_Temp, Beta, Gamma, Delta, dt);
+        Ud = U_Temp .^Delta;
+        U = U_Temp ./ (Ud + exp(Delta * Beta * dt * (Gamma - Ud) / 2) .* (1 - Ud)) .^(1/Delta);
 
         % ----------------------------------------------------
         % Advance physical time
