@@ -178,7 +178,8 @@ for ih = 1:1:Mh
         % 1) Nonlinear term: First Strang operator half-step
         % ----------------------------------------------------
 
-        U = StrangOperatorStep(U, Beta, Gamma, Delta, dt);
+        Ud = U .^Delta;
+        U = U ./ (Ud + exp(Delta * Beta * dt * (Gamma - Ud) / 2) .* (1 - Ud)) .^(1/Delta);
 
         % ----------------------------------------------------
         % Boundary condition update before diffusion-steps
@@ -221,7 +222,8 @@ for ih = 1:1:Mh
         % 3) Nonlinear term: Second Strang operator half-step
         % ----------------------------------------------------
 
-        U = StrangOperatorStep(U, Beta, Gamma, Delta, dt);
+        Ud = U .^Delta;
+        U = U ./ (Ud + exp(Delta * Beta * dt * (Gamma - Ud) / 2) .* (1 - Ud)) .^(1/Delta);
 
         % ----------------------------------------------------
         % Advance physical time
