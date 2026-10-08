@@ -114,8 +114,10 @@ for ih = 1:Mh
         %==========================================================
 
         % First strang step:
-        U = StrangOperatorStep( ...
-            U, Beta, Gamma, Delta, dt / 2);
+%         U = StrangOperatorStep( ...
+%             U, Beta, Gamma, Delta, dt / 2);
+        Ud = U .^Delta;
+        U = U ./ (Ud + exp(Delta * Beta * dt * (Gamma - Ud) / 4) .* (1 - Ud)) .^(1/Delta);
 
         % Diffusion term:
         U = ConstantNeighbourCalculator_forSubSet( ...
@@ -124,8 +126,10 @@ for ih = 1:Mh
             Neb1, Neb2, Neb3, Neb4);
 
         % Second strang step:
-        U = StrangOperatorStep( ...
-            U, Beta, Gamma, Delta, dt / 2);
+%         U = StrangOperatorStep( ...
+%             U, Beta, Gamma, Delta, dt / 2);
+        Ud = U .^Delta;
+        U = U ./ (Ud + exp(Delta * Beta * dt * (Gamma - Ud) / 4) .* (1 - Ud)) .^(1/Delta);
 
         % Boundary update:
         U = ApplyBoundaryConditions( ...
@@ -152,8 +156,10 @@ for ih = 1:Mh
         %==========================================================
 
         % First strang step:
-        U = StrangOperatorStep( ...
-            U, Beta, Gamma, Delta, dt / 2);
+%         U = StrangOperatorStep( ...
+%             U, Beta, Gamma, Delta, dt / 2);
+        Ud = U .^Delta;
+        U = U ./ (Ud + exp(Delta * Beta * dt * (Gamma - Ud) / 4) .* (1 - Ud)) .^(1/Delta);
    
         % Boundary update before diffusion term:
         U = ApplyBoundaryConditions( ...
@@ -168,8 +174,10 @@ for ih = 1:Mh
             Neb1, Neb2, Neb3, Neb4);
 
         % Second strang step:
-        U = StrangOperatorStep( ...
-            U, Beta, Gamma, Delta, dt / 2);
+%         U = StrangOperatorStep( ...
+%             U, Beta, Gamma, Delta, dt / 2);
+        Ud = U .^Delta;
+        U = U ./ (Ud + exp(Delta * Beta * dt * (Gamma - Ud) / 4) .* (1 - Ud)) .^(1/Delta);
 
         % Boundary update:
         U = ApplyBoundaryConditions( ...
