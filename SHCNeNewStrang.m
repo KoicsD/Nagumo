@@ -165,14 +165,18 @@ for ih = 2:1:Mh  %from 2 because dt = tsim means no sens for this method
         % ----------------------------------------------------
 
         % First strang step:
-        U = StrangOperatorStep(U, Beta, Gamma, Delta, dt/2);
+        %U = StrangOperatorStep(U, Beta, Gamma, Delta, dt/2);
+        Ud = U .^Delta;
+        U = U ./ (Ud + exp(Delta * Beta * dt * (Gamma - Ud) / 4) .* (1 - Ud)) .^(1/Delta);
 
         % Diffusion term:
         U = ConstantNeighbourCalculator_forSubSet(odd_nodes, U, Nx, Nz, ...
             eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
 
         % Second strang step:
-        U = StrangOperatorStep(U, Beta, Gamma, Delta, dt/2);
+        %U = StrangOperatorStep(U, Beta, Gamma, Delta, dt/2);
+        Ud = U .^Delta;
+        U = U ./ (Ud + exp(Delta * Beta * dt * (Gamma - Ud) / 4) .* (1 - Ud)) .^(1/Delta);
 
         % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
@@ -195,7 +199,9 @@ for ih = 2:1:Mh  %from 2 because dt = tsim means no sens for this method
         % ----------------------------------------------------
 
         % First strang step:
-        U = StrangOperatorStep(U, Beta, Gamma, Delta, dt);
+        %U = StrangOperatorStep(U, Beta, Gamma, Delta, dt);
+        Ud = U .^Delta;
+        U = U ./ (Ud + exp(Delta * Beta * dt * (Gamma - Ud) / 2) .* (1 - Ud)) .^(1/Delta);
 
         % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
@@ -206,7 +212,9 @@ for ih = 2:1:Mh  %from 2 because dt = tsim means no sens for this method
             ee, ee1, b, Neb1, Neb2, Neb3, Neb4);
 
         % Second strang step:
-        U = StrangOperatorStep(U, Beta, Gamma, Delta, dt);
+        %U = StrangOperatorStep(U, Beta, Gamma, Delta, dt);
+        Ud = U .^Delta;
+        U = U ./ (Ud + exp(Delta * Beta * dt * (Gamma - Ud) / 2) .* (1 - Ud)) .^(1/Delta);
 
         % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
@@ -229,7 +237,9 @@ for ih = 2:1:Mh  %from 2 because dt = tsim means no sens for this method
         % ----------------------------------------------------
 
         % First strang step:
-        U = StrangOperatorStep(U, Beta, Gamma, Delta, dt/2);
+        %U = StrangOperatorStep(U, Beta, Gamma, Delta, dt/2);
+        Ud = U .^Delta;
+        U = U ./ (Ud + exp(Delta * Beta * dt * (Gamma - Ud) / 4) .* (1 - Ud)) .^(1/Delta);
 
         % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
@@ -240,7 +250,9 @@ for ih = 2:1:Mh  %from 2 because dt = tsim means no sens for this method
             eeh, ee1h, bh, Neb1, Neb2, Neb3, Neb4);
 
         % Second strang step:
-        U = StrangOperatorStep(U, Beta, Gamma, Delta, dt/2);
+        %U = StrangOperatorStep(U, Beta, Gamma, Delta, dt/2);
+        Ud = U .^Delta;
+        U = U ./ (Ud + exp(Delta * Beta * dt * (Gamma - Ud) / 4) .* (1 - Ud)) .^(1/Delta);
 
         % Boundary update:
         U = ApplyBoundaryConditions(U, Border, Node, ...
