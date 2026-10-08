@@ -71,7 +71,6 @@ disp(['Start ' scriptName])
 %========================================================
 
 Tsim = tfin - t0;                 % Total simulation time interval
-Mh = Mh - 1;
 
 %========================================================
 % 📊 Memory Allocation
