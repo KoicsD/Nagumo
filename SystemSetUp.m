@@ -74,8 +74,8 @@ Mh   = 21;               % Number of time-step refinements (for loop control)
 %========================================================
 
 Beta = 140;
-Gamma = 0.4665;
-Delta = 1.1;
+Delta = 1.2;
+Gamma = 0.5 ^Delta;
 
 %========================================================
 % Reference Solution Precision
