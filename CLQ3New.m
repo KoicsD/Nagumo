@@ -65,6 +65,7 @@ disp(['Start ' scriptName])
 %******************************************************************
 
 Tsim = tfin - t0;
+Mh = Mh - 1;
 
 dt_values        = zeros(Mh,1);          % Time-step sizes
 MaxError         = zeros(Mh,1);          % Maximum error at final time
