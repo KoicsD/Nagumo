@@ -195,7 +195,9 @@ end
 % 💾 Save Results
 %******************************************************************
 
-save(fullfile(outputFolder, [scriptName '.mat']))
+save(fullfile(outputFolder, [scriptName '.mat']), ...
+    "Lx", "Lz", "Nx", "Nz", "t0", "tfin", "Mh", ...
+    "dt_values", "RunTime", "MaxError", "RelativeMaxError")
 disp(['End ' scriptName])
 
 %******************************************************************
