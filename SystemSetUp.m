@@ -34,8 +34,10 @@
 
 %******************************************************************
 
-clear;
-clc;
+if numel(dbstack) <= 1
+    clc;
+    clear;
+end
 close all;
 
 % Close any existing warning dialogs from previous runs
@@ -76,6 +78,23 @@ Mh   = 21;               % Number of time-step refinements (for loop control)
 Beta = 140;
 Delta = 1.2;
 Gamma = 0.5 ^Delta;
+
+%========================================================
+% Possible parameters of initial function
+%========================================================
+
+a = 20;
+
+%========================================================
+% Compatibility for ParamSweep:
+%========================================================
+
+if exist("paramconfig","var")
+    Beta = paramconfig.Beta;
+    Gamma = paramconfig.Gamma;
+    Delta = paramconfig.Delta;
+    a = paramconfig.a;
+end
 
 %========================================================
 % Reference Solution Precision
@@ -161,7 +180,7 @@ disp('✅ Border nodes identified.')
 % CALL DefineConditions Function
 %******************************************************************
 
-[BC, IC] = DefineConditions();  % hard-coded function
+[BC, IC] = DefineConditions(a);  % hard-coded function
 % [BC, IC] = UIDefineConditions();  % user-input
 
 disp('✅ Initial and Boundary conditions defined.');
@@ -418,6 +437,8 @@ solverScripts = { ...
 % ▶️ Execute Solver Scripts
 %******************************************************************
 
+agE = struct;  % to collect aggregated error values
+
 for k = 1:numel(solverScripts)
 
     scriptNameToRun = solverScripts{k};
@@ -427,7 +448,7 @@ for k = 1:numel(solverScripts)
 
         try
             fprintf('\n▶️ Running: %s\n', scriptNameToRun);
-            safeRunScript(scriptNameToRun);  % let's nest invocation to an inner scope
+            agE.(scriptNameToRun) = safeRunScript(scriptNameToRun);  % let's nest invocation to an inner scope and collect aggr. err. value
             fprintf('✅ Finished: %s\n', scriptNameToRun);
         catch ME
             warning("Error while running %s.m: %s", scriptNameToRun, ME.getReport())
@@ -470,6 +491,11 @@ end
 %%%% End of Section 999
 
 
-function safeRunScript(scriptName)  % need to avoid clearing variables of SystemSetup.m by 'clear' in invoked script
+function [agE] = safeRunScript(scriptName)  % need to avoid clearing variables of SystemSetup.m by 'clear' in invoked script
     run(scriptName)  % maybe simpler not to bother about paths
+    agE = struct( ...
+        'Abs', sum(log10(MaxError)), ...
+        'Rel', sum(log10(RelativeMaxError)) ...
+    );
+    save(fullfile(outputFolder, [scriptName '.mat']), "agE", '-append')
 end

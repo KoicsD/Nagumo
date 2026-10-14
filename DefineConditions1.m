@@ -1,4 +1,4 @@
-function [BC, IC] = DefineConditions1()
+function [BC, IC] = DefineConditions1(a)
 % Initial value problem with initial function above 0.4665
 
     boundaryNames = {'Left', 'Right', 'Upper', 'Lower', 'Corners'};
