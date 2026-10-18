@@ -93,7 +93,7 @@ U_Diff  = zeros(N,1);             % Diffusion-updated solution
 % 🔄 Loop over time-step refinements
 %******************************************************************
 
-for ih = 1:1:Mh
+for ih = 4:1:Mh
 
     %========================================================
     % ⏱️ Time-step Definition

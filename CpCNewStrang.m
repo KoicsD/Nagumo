@@ -90,7 +90,7 @@ U_Half  = zeros(N,1);             % Half-step predicted solution
 %% Section 2: CpC Scheme with Strang Splitting
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-for ih = 1:Mh
+for ih = 4:Mh
 
     %========================================================
     % ⏱️ Time-step Definition

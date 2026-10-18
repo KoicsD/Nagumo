@@ -99,7 +99,7 @@ U  = zeros(N,1);                  % Solution vector
 %% Section 3: CNe Scheme with Strang Splitting
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-for ih = 1:Mh
+for ih = 4:Mh
 
     %========================================================
     % ⏱️ Time-step Definition

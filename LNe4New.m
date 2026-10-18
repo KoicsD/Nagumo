@@ -78,7 +78,7 @@ U  = zeros(N,1);                  % Solution vector
 %% Section 2: Linear Neighbour (LNe) Scheme
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-for ih = 1:Mh
+for ih = 4:Mh
 
     %========================================================
     % ⏱️ Time-step Definition

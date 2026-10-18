@@ -115,7 +115,7 @@ end
 % 🔄 Loop over time-step refinements
 %******************************************************************
 
-for ih = 2:1:Mh  %from 2 because dt = tsim means no sens for this method
+for ih = 4:1:Mh  % originally from 2 and never from 1 because dt = tsim means no sens for this method
 
     %========================================================
     % ⏱️ Time-step Definition

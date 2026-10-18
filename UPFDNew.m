@@ -107,7 +107,7 @@ U = zeros(N,1);                   % Solution vector
 % Loop over time-step refinements
 %******************************************************************
 
-for ih = 1:Mh
+for ih = 4:Mh
 
     %========================================================
     % Time-step Definition

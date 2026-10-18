@@ -84,7 +84,7 @@ end
 % Loop over time-step refinements
 %******************************************************************
 
-for ih = 1:Mh
+for ih = 4:Mh
 
     dt_original = Tsim / (2^(ih - 1));
     dt          = dt_original;

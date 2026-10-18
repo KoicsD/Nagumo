@@ -78,7 +78,7 @@ U  = zeros(N,1);                  % Solution vecto
 %% 🚀 Section 2: CLQ3 Scheme
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-for ih = 1:Mh
+for ih = 4:Mh
 
     dt = Tsim / (2^(ih - 1));
     dt_values(ih,1) = dt;

@@ -79,7 +79,7 @@ U  = zeros(N,1);                  % Solution vector
 %% 🚀 Section 2: CLQ2 Scheme with Strang Splitting
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-for ih = 1:Mh
+for ih = 4:Mh
 
     %========================================================
     % ⏱️ Time-Step Definition
