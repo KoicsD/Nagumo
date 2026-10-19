@@ -1,15 +1,17 @@
 function [BC, IC] = DefineConditions(a)
 % Initial value problem with initial function crossing 0.4665
+    if nargin < 1
+        a = 20;
+    end
 
     boundaryNames = {'Left', 'Right', 'Upper', 'Lower', 'Corners'};
-
     for boundary = boundaryNames
         BC.(boundary{1}).Type = 'Neumann';
         BC.(boundary{1}).Formula = @(t,x,z) 0;
     end
 
     IC.Formula = @(x,z) -1.6667*sin(2*pi*(x+z+0.4))./(2*pi*(x+z+0.4))+0.5;
-    % IC.Formula = @(x,z) 1 ./ (1 + exp(20*(x+z-1)));
+    % IC.Formula = @(x,z) 1 ./ (1 + exp(a*(x+z-1)));
 
     %========================================================
     % Show selected boundary-condition types

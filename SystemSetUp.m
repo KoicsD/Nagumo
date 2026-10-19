@@ -80,12 +80,6 @@ Delta = 1.2;
 Gamma = 0.5 ^Delta;
 
 %========================================================
-% Possible parameters of initial function
-%========================================================
-
-a = 20;
-
-%========================================================
 % Compatibility for ParamSweep:
 %========================================================
 
@@ -93,7 +87,9 @@ if exist("paramconfig","var")
     Beta = paramconfig.Beta;
     Gamma = paramconfig.Gamma;
     Delta = paramconfig.Delta;
-    a = paramconfig.a;
+    if isfield(paramconfig, "a")
+        a = paramconfig.a;  % sweep-parameter for initial function
+    end
 end
 
 %========================================================
@@ -180,8 +176,15 @@ disp('✅ Border nodes identified.')
 % CALL DefineConditions Function
 %******************************************************************
 
-[BC, IC] = DefineConditions(a);  % hard-coded function
-% [BC, IC] = UIDefineConditions();  % user-input
+% hard-coded function
+if exist("a", 'var')
+    [BC, IC] = DefineConditions(a);
+else
+    [BC, IC] = DefineConditions();
+end
+
+%user-input
+% [BC, IC] = UIDefineConditions();
 
 disp('✅ Initial and Boundary conditions defined.');
 
