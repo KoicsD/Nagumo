@@ -14,7 +14,7 @@ for algorithm = algorithmNames'
     y = agE.(algorithm).(errorType);
     y = y(s);
     [solver, treatment, color, lineStyle, lineWidth, marker, ~, ~] = DetectAlgorithmNGetPlotstyle(algorithm);
-    plot(x(:), y(:), 'DisplayName', algorithm, ...
+    loglog(x(:), y(:), 'DisplayName', algorithm, ...
         'Color', color, 'LineStyle', lineStyle, 'LineWidth', lineWidth, 'Marker', marker)
 end
 
