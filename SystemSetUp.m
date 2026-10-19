@@ -55,10 +55,10 @@ delete(findall(0, 'Type', 'figure'));
 % Domain Geometry and Grid Resolution
 %========================================================
 
-Lx = 1;                  % Length of the domain in x-direction
-Lz = 1;                  % Length of the domain in z-direction
-Nx = 101;                % Number of grid points along x
-Nz = 101;                % Number of grid points along z
+Lx = 1.2;               % Length of the domain in x-direction
+Lz = 0.8;               % Length of the domain in z-direction
+Nx = 61;                % Number of grid points along x
+Nz = 41;                % Number of grid points along z
 N  = Nx * Nz;            % Total number of grid points (nodes)
 dx = Lx / (Nx - 1);      % Spatial step size in x-direction
 dz = Lz / (Nz - 1);      % Spatial step size in z-direction
@@ -80,20 +80,13 @@ Delta = 1.2;
 Gamma = 0.5 ^Delta;
 
 %========================================================
-% Possible parameters of initial function
+% Compatibility for ParameterSweep
 %========================================================
 
-a = 20;
-
-%========================================================
-% Compatibility for ParamSweep:
-%========================================================
-
-if exist("paramconfig","var")
+if exist("paramconfig", 'var')
     Beta = paramconfig.Beta;
     Gamma = paramconfig.Gamma;
     Delta = paramconfig.Delta;
-    a = paramconfig.a;
 end
 
 %========================================================
@@ -180,7 +173,7 @@ disp('✅ Border nodes identified.')
 % CALL DefineConditions Function
 %******************************************************************
 
-[BC, IC] = DefineConditions(a);  % hard-coded function
+[BC, IC] = DefineConditions();  % hard-coded function
 % [BC, IC] = UIDefineConditions();  % user-input
 
 disp('✅ Initial and Boundary conditions defined.');
