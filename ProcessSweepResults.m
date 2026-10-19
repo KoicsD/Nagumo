@@ -1,5 +1,5 @@
 load(fullfile("SweepRuns", "SweapSummary.mat"))
-ERROR_TYPES = struct('Abs', "Absolute Error", 'Rel', "Relative Error");
+ERROR_TYPES = struct('Abs', "Aggregated Absolute Error", 'Rel', "Aggregated Relative Error");
 
 parameterName = 'Delta';
 errorType = 'Abs';
