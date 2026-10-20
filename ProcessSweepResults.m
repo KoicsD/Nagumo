@@ -14,11 +14,12 @@ for algorithm = algorithmNames'
     y = agE.(algorithm).(errorType);
     y = y(s);
     [solver, treatment, color, lineStyle, lineWidth, marker, ~, ~] = DetectAlgorithmNGetPlotstyle(algorithm);
-    loglog(x(:), y(:), 'DisplayName', algorithm, ...
+    semilogx(x(:), y(:), 'DisplayName', algorithm, ...
         'Color', color, 'LineStyle', lineStyle, 'LineWidth', lineWidth, 'Marker', marker)
 end
 
 hold off
+xscale log
 grid on
 xlabel(parameterName, 'Interpreter', 'none')
 ylabel(ERROR_TYPES.(errorType))
