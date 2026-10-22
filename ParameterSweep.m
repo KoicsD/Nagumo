@@ -5,7 +5,7 @@ if ~exist(outputFolder, "dir")
 end
 
 BetaValue = 40;
-DeltaValues = [0.17 1.2 8.5 60];
+DeltaValues = [0.064 0.17 0.45 1.2 3.2 8.5 23 60 160 425];
 GammaValues = arrayfun(@(Delta) 0.5^Delta, DeltaValues);
 
 parameterTable = arrayfun( ...
