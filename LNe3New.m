@@ -151,10 +151,8 @@ for ih = 1:Mh
         %  as formulated in Eq. (3.x) of reference [1]
         % ----------------------------------------------------
 
-        U = 1 ./ ( ...
-            1 + exp( Delta * ( Gamma - U_Temp.^Delta ) * Beta * dt ) ...
-            .* ( U_Temp.^(-Delta) - 1 ) ...
-            ).^(1/Delta);
+        Ud = U_Temp .^Delta;
+        U = U_Temp ./ (Ud + exp(Delta * Beta * dt * (Gamma - Ud)) .* (1 - Ud)) .^(1/Delta);
         
         time = time + dt;
 
