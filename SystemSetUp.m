@@ -69,7 +69,7 @@ dz = Lz / (Nz - 1);      % Spatial step size in z-direction
 
 t0   = 0;                % Initial simulation time
 tfin = 0.03;              % Final simulation time
-Mh   = 21;               % Number of time-step refinements (for loop control)
+Mh   = 17;               % Number of time-step refinements (for loop control)
 
 %========================================================
 % Coefficients in Nagumo Equation
