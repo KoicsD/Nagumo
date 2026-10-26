@@ -87,6 +87,7 @@ if exist("paramconfig", 'var')
     Beta = paramconfig.Beta;
     Gamma = paramconfig.Gamma;
     Delta = paramconfig.Delta;
+    Epsilon = paramconfig.Epsilon;
 end
 
 %========================================================
@@ -147,7 +148,11 @@ MaterialOption = 1;
 %
 %   M1   : system matrix resulting from discretizing Nagumo Equation
 
-[Node, Test, M1] = MeshGeneration(dx, dz, Nx, Nz, MaterialOption);
+if exist("Epsilon", 'var')
+    [Node, Test, M1] = MeshGeneration(dx, dz, Nx, Nz, MaterialOption, Epsilon);
+else
+    [Node, Test, M1] = MeshGeneration(dx, dz, Nx, Nz, MaterialOption);
+end
 disp('✅ Mesh generated successfully.')
 
 %******************************************************************

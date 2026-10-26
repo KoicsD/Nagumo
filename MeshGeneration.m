@@ -37,7 +37,7 @@
 %% Section 1: The Function
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-function [Node, Test, M1] = MeshGeneration(dx, dz, Nx, Nz, MaterialOption)
+function [Node, Test, M1] = MeshGeneration(dx, dz, Nx, Nz, MaterialOption, Epsilon)
 
 %******************************************************************
 % Pre-allocation
@@ -137,6 +137,17 @@ for i=1:N
     if ((i==1)||(i == Nx) ||(i==((Nx*(Nz-1))+1))||(i == Nx*Nz) ) % The corners
         Node.C(i) = (1/4)*Node.C(i);
         Test.C(i) = (1/4)*Test.C(i);
+    end
+
+    if exist("Epsilon", 'var')
+        % artificially modifying (heat)-capacity of a column to increas
+        % stiffness:
+        if mod(i-1,Nx)+1 == floor(Nx/3) % very hoping this expression is OK
+                                        % (can't fully understand the meaning
+                                        % of rx). Daniel
+            Node.C(i) = Epsilon * Node.C(i);
+            Test.C(i) = Epsilon * Test.C(i);
+        end
     end
 end
 
