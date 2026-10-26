@@ -187,10 +187,8 @@ for ih = 4:1:Mh
         % Treating non-linear term with bound. cond. update
         %====================================================
 
-        U = 1 ./ ( ...
-            1 + exp( Delta * ( Gamma - U.^Delta ) * Beta * dt ) ...
-            .* ( U.^(-Delta) - 1 ) ...
-            ).^(1/Delta);
+        Ud = U .^Delta;
+        U = U ./ (Ud + exp(Delta * Beta * dt * (Gamma - Ud)) .* (1 - Ud)) .^(1/Delta);
 
         U = ApplyBoundaryConditions(U, Border, Node, time + dt, BC);
 
