@@ -19,7 +19,7 @@ for algorithm = algorithmNames'
 end
 
 hold off
-xscale log
+set(gca, 'XScale', 'log')
 grid on
 xlabel(parameterName, 'Interpreter', 'none')
 ylabel(ERROR_TYPES.(errorType))
