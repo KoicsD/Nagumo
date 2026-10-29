@@ -56,9 +56,9 @@ delete(findall(0, 'Type', 'figure'));
 %========================================================
 
 Lx = 1;                  % Length of the domain in x-direction
-Lz = 1;                  % Length of the domain in z-direction
-Nx = 101;                % Number of grid points along x
-Nz = 101;                % Number of grid points along z
+Lz = 0.001;              % Length of the domain in z-direction
+Nx = 1001;               % Number of grid points along x
+Nz = 3;                  % Number of grid points along z
 N  = Nx * Nz;            % Total number of grid points (nodes)
 dx = Lx / (Nx - 1);      % Spatial step size in x-direction
 dz = Lz / (Nz - 1);      % Spatial step size in z-direction
