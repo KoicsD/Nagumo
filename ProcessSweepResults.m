@@ -1,7 +1,7 @@
 load(fullfile("SweepRuns", "SweapSummary.mat"))
 ERROR_TYPES = struct('Abs', "Aggregated Absolute Error", 'Rel', "Aggregated Relative Error");
 
-parameterName = 'a';
+parameterName = 'Beta';
 errorType = 'Abs';
 
 [x, s] = sort([parameterTable.(parameterName)]);
