@@ -4,7 +4,7 @@ if ~exist(outputFolder, "dir")
     mkdir(outputFolder);
 end
 
-BetaValues = [1 3.26 11.4 40 75 140 262];
+BetaValues = [1 3.26 11.4 40 75 140 262 400 620];
 DeltaValue = 1.2;
 GammaValue = 0.5^1.2;
 aValue = 40;
