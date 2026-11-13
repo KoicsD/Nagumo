@@ -297,7 +297,7 @@ for k = 1:numel(plotOrder)
         'Color', style.color, ...
         'LineWidth', style.lineWidth, ...
         'MarkerSize', 8, ...
-        'DisplayName', fname);
+        'DisplayName', FormatLegendName(fname));
 
     handleFileNames{plottedMethods} = fname;
 end
@@ -384,7 +384,7 @@ for k = 1:numel(originalFileOrder)
 
     legendCount = legendCount + 1;
     legendHandles(legendCount) = plotHandles(handleIndex);
-    legendNames{legendCount} = fname;
+    legendNames{legendCount} = FormatLegendName(fname);
 end
 
 legendHandles = legendHandles(1:legendCount);
@@ -527,6 +527,20 @@ if plottedMethods > 0
         'FontAngle', 'italic');
 else
     warning('No valid methods were plotted.');
+end
+
+end
+
+function legendName = FormatLegendName(fname)
+
+legendName = fname;
+
+% Removing "New"
+legendName = erase(legendName, 'New');
+
+% If there is no Strang, then it's Lie splitting
+if ~contains(legendName, 'Strang')
+    legendName = [legendName 'Lie'];
 end
 
 end
