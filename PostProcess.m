@@ -35,6 +35,12 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 nonLinTreatments = {'Old', 'OldStrang', 'New', 'NewStrang', 'Other'};
+treatmentDispNames = struct(...
+    'Old', 'Old-Lie', ...
+    'OldStrang', 'Old-Strang', ...
+    'New', 'Lie', ...
+    'NewStrang', 'Strang', ...
+    'Other', 'Other');
 
 treatmentFiles.Old = {};
 treatmentFiles.OldStrang = {};
@@ -165,7 +171,7 @@ for k = 1:numel(nonLinTreatments)
         sprintf( ...
             'Absolute Error vs. %s —  %s Treatment', ...
             ternary(timeMeas, 'Execution Time', 'Time Step Size'), ...
-            treatment), ...
+            treatmentDispNames.(treatment)), ...
         figureCounter);
 
     figureCounter = figureCounter + 1;
@@ -209,7 +215,7 @@ for k = 1:numel(nonLinTreatments)
         sprintf( ...
             'Relative Error vs. %s —  %s Treatment', ...
             ternary(timeMeas, 'Execution Time', 'Time Step Size'), ...
-            treatment), ...
+            treatmentDispNames.(treatment)), ...
         figureCounter);
 
     figureCounter = figureCounter + 1;
@@ -535,10 +541,17 @@ function legendName = FormatLegendName(fname)
 
 legendName = fname;
 
-% Removing "New"
-legendName = erase(legendName, 'New');
+% Diffusion solver names
+legendName = strrep(legendName, 'HopscotchCNe', 'Hopscotch-CNe');
+legendName = strrep(legendName, 'ASHCNe',       'ASH-CNe');
+legendName = strrep(legendName, 'SHCNe',        'SH-CNe');
+legendName = strrep(legendName, 'LHCNe',        'LH-CNe');
 
-% If there is no Strang, then it's Lie splitting
+% Nonlinear treatment names
+legendName = strrep(legendName, 'New', ' ');
+legendName = strrep(legendName, 'Old', ' Old-');
+
+% If Strang is not present, append Lie
 if ~contains(legendName, 'Strang')
     legendName = [legendName 'Lie'];
 end
