@@ -542,7 +542,7 @@ function legendName = FormatLegendName(fname)
 legendName = fname;
 
 % Diffusion solver names
-legendName = strrep(legendName, 'HopscotchCNe', 'Hopscotch-CNe');
+legendName = strrep(legendName, 'HopscotchCNe', 'OOEH-CNe');
 legendName = strrep(legendName, 'ASHCNe',       'ASH-CNe');
 legendName = strrep(legendName, 'SHCNe',        'SH-CNe');
 legendName = strrep(legendName, 'LHCNe',        'LH-CNe');
