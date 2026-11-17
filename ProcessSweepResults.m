@@ -14,7 +14,7 @@ for algorithm = algorithmNames'
     y = agE.(algorithm).(errorType);
     y = y(s);
     [solver, treatment, color, lineStyle, lineWidth, marker, ~, ~] = DetectAlgorithmNGetPlotstyle(algorithm);
-    semilogx(x(:), y(:), 'DisplayName', algorithm, ...
+    semilogx(x(:), y(:), 'DisplayName', AlgDispName(algorithm), ...
         'Color', color, 'LineStyle', lineStyle, 'LineWidth', lineWidth, 'Marker', marker)
 end
 
@@ -24,3 +24,24 @@ grid on
 xlabel(parameterName, 'Interpreter', 'none')
 ylabel(ERROR_TYPES.(errorType))
 legend('Location', 'best')
+
+function dispName = AlgDispName(algname)
+
+    dispName = algname;
+    
+    % Diffusion solver names
+    dispName = strrep(dispName, 'HopscotchCNe', 'OOEH-CNe');
+    dispName = strrep(dispName, 'ASHCNe',       'ASH-CNe');
+    dispName = strrep(dispName, 'SHCNe',        'SH-CNe');
+    dispName = strrep(dispName, 'LHCNe',        'LH-CNe');
+    
+    % Nonlinear treatment names
+    dispName = strrep(dispName, 'New', ' ');
+    dispName = strrep(dispName, 'Old', ' Old-');
+    
+    % If Strang is not present, append Lie
+    if ~contains(dispName, 'Strang')
+        dispName = strcat(dispName, 'Lie');
+    end
+
+end
