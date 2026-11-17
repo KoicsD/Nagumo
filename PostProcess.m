@@ -35,6 +35,12 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 nonLinTreatments = {'Old', 'OldStrang', 'New', 'NewStrang', 'Other'};
+treatmentDispNames = struct(...
+    'Old', 'Old-Lie', ...
+    'OldStrang', 'Old-Strang', ...
+    'New', 'Lie', ...
+    'NewStrang', 'Strang', ...
+    'Other', 'Other');
 
 treatmentFiles.Old = {};
 treatmentFiles.OldStrang = {};
@@ -165,7 +171,7 @@ for k = 1:numel(nonLinTreatments)
         sprintf( ...
             'Absolute Error vs. %s —  %s Treatment', ...
             ternary(timeMeas, 'Execution Time', 'Time Step Size'), ...
-            treatment), ...
+            treatmentDispNames.(treatment)), ...
         figureCounter);
 
     figureCounter = figureCounter + 1;
@@ -209,7 +215,7 @@ for k = 1:numel(nonLinTreatments)
         sprintf( ...
             'Relative Error vs. %s —  %s Treatment', ...
             ternary(timeMeas, 'Execution Time', 'Time Step Size'), ...
-            treatment), ...
+            treatmentDispNames.(treatment)), ...
         figureCounter);
 
     figureCounter = figureCounter + 1;
@@ -297,7 +303,7 @@ for k = 1:numel(plotOrder)
         'Color', style.color, ...
         'LineWidth', style.lineWidth, ...
         'MarkerSize', 8, ...
-        'DisplayName', fname);
+        'DisplayName', FormatLegendName(fname));
 
     handleFileNames{plottedMethods} = fname;
 end
@@ -384,7 +390,7 @@ for k = 1:numel(originalFileOrder)
 
     legendCount = legendCount + 1;
     legendHandles(legendCount) = plotHandles(handleIndex);
-    legendNames{legendCount} = fname;
+    legendNames{legendCount} = FormatLegendName(fname);
 end
 
 legendHandles = legendHandles(1:legendCount);
@@ -527,6 +533,27 @@ if plottedMethods > 0
         'FontAngle', 'italic');
 else
     warning('No valid methods were plotted.');
+end
+
+end
+
+function legendName = FormatLegendName(fname)
+
+legendName = fname;
+
+% Diffusion solver names
+legendName = strrep(legendName, 'HopscotchCNe', 'OOEH-CNe');
+legendName = strrep(legendName, 'ASHCNe',       'ASH-CNe');
+legendName = strrep(legendName, 'SHCNe',        'SH-CNe');
+legendName = strrep(legendName, 'LHCNe',        'LH-CNe');
+
+% Nonlinear treatment names
+legendName = strrep(legendName, 'New', ' ');
+legendName = strrep(legendName, 'Old', ' Old-');
+
+% If Strang is not present, append Lie
+if ~contains(legendName, 'Strang')
+    legendName = [legendName 'Lie'];
 end
 
 end
